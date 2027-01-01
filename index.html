@@ -1,0 +1,1264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Patkabari High School (H.S.) — Session 2027 Student Portal</title>
+  <!-- SheetJS for optional offline .xlsx upload inside Admin Panel -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --card: #131a2a;
+      --card-hover: #1b2438;
+      --border: #26334d;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Loading Overlay */
+    #loading-overlay {
+      position: fixed;
+      inset: 0;
+      background: #070a12;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px;
+      transition: opacity 0.35s ease;
+    }
+    #loading-overlay.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+    #loading-gif {
+      max-width: 180px;
+      max-height: 180px;
+      border-radius: 14px;
+      margin-bottom: 16px;
+      display: none;
+      object-fit: contain;
+    }
+    .spinner {
+      width: 52px;
+      height: 52px;
+      border: 4px solid rgba(59, 130, 246, 0.2);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.9s linear infinite;
+      margin-bottom: 16px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Header */
+    header {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .header-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      justify-content: space-between;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .school-logo {
+      width: 48px;
+      height: 48px;
+      border-radius: 10px;
+      object-fit: contain;
+      background: #fff;
+      padding: 2px;
+      flex-shrink: 0;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 1.05rem;
+      line-height: 1.25;
+      color: #fff;
+    }
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .notice-bar {
+      background: rgba(59, 130, 246, 0.12);
+      border: 1px solid rgba(59, 130, 246, 0.35);
+      color: #bfdbfe;
+      padding: 8px 14px;
+      font-size: 0.85rem;
+      text-align: center;
+    }
+
+    /* Main Layout */
+    main {
+      max-width: 1100px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 14px;
+      flex: 1;
+    }
+
+    /* Navigation Tabs */
+    .nav-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+    .tab-btn {
+      background: var(--card);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 9px 16px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: 0.2s;
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    /* Controls & Cards */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .controls-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    select, input[type="text"], input[type="password"], input[type="url"], textarea {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.92rem;
+      outline: none;
+    }
+    select:focus, input:focus, textarea:focus {
+      border-color: var(--accent);
+    }
+    .btn {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn:hover { background: var(--accent-hover); }
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .btn-outline:hover { background: var(--card-hover); }
+    .btn-success { background: var(--success); color: #052e16; }
+    .btn-danger { background: var(--danger); }
+
+    /* Section Grid */
+    .section-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(125px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .sec-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 10px;
+      text-align: center;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .sec-card:hover { border-color: var(--accent); background: var(--card-hover); }
+    .sec-card.coming-soon { opacity: 0.65; border-style: dashed; }
+    .sec-title { font-weight: 700; font-size: 1rem; color: #fff; }
+    .sec-count { font-size: 0.78rem; color: var(--muted); margin-top: 4px; }
+    .sec-range { font-size: 0.72rem; color: #93c5fd; margin-top: 3px; }
+
+    /* Data Tables */
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      margin-top: 10px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+    th, td {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      white-space: nowrap;
+    }
+    th {
+      background: #0f172a;
+      color: #cbd5e1;
+      font-weight: 600;
+      position: sticky;
+      top: 0;
+    }
+    tr:hover td { background: rgba(255, 255, 255, 0.03); }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 99px;
+      font-size: 0.72rem;
+      font-weight: 600;
+    }
+    .badge-soon { background: rgba(245, 158, 11, 0.18); color: #fcd34d; }
+    .badge-ok { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; }
+    .badge-info { background: rgba(59, 130, 246, 0.18); color: #93c5fd; }
+
+    /* Modals / Overlays */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      z-index: 500;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 960px;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .modal-header {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .modal-header h2 { margin: 0; font-size: 1.05rem; }
+    .modal-body {
+      padding: 14px 16px;
+      overflow-y: auto;
+      flex: 1;
+    }
+    .profile-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 10px;
+    }
+    .profile-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+    }
+    .profile-label { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; }
+    .profile-val { font-size: 0.9rem; font-weight: 600; margin-top: 2px; word-break: break-word; }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .form-group label {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .form-group input, .form-group textarea { width: 100%; }
+
+    footer {
+      text-align: center;
+      padding: 14px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      background: var(--card);
+    }
+
+    /* Hidden Print Area on Screen */
+    #print-area { display: none; }
+
+    /* Tight-Margin, Low-Ink A4 Print Styles */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 8mm;
+      }
+      body {
+        background: #fff !important;
+        color: #000 !important;
+        font-family: Arial, sans-serif !important;
+      }
+      header, main, footer, .notice-bar, .modal-backdrop, #loading-overlay {
+        display: none !important;
+      }
+      #print-area {
+        display: block !important;
+        color: #000 !important;
+      }
+      .print-sheet {
+        page-break-after: always;
+        break-after: page;
+      }
+      .print-sheet:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+      .print-header {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        border-bottom: 1.5px solid #000;
+        padding-bottom: 6px;
+        margin-bottom: 6px;
+      }
+      .print-header img {
+        width: 44px;
+        height: 44px;
+        object-fit: contain;
+      }
+      .print-header-text h2 {
+        margin: 0;
+        font-size: 14pt;
+        text-transform: uppercase;
+      }
+      .print-header-text p {
+        margin: 2px 0 0;
+        font-size: 9pt;
+      }
+      .print-note {
+        font-size: 8.5pt;
+        border: 1px solid #000;
+        padding: 4px 8px;
+        margin-bottom: 6px;
+      }
+      .print-meta {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+        font-size: 9.2pt;
+        font-weight: bold;
+        margin-bottom: 5px;
+      }
+      .print-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 8pt;
+      }
+      .print-table th, .print-table td {
+        border: 1px solid #000;
+        padding: 3px 4px;
+        text-align: left;
+        white-space: normal;
+        color: #000;
+        background: transparent !important;
+      }
+      .print-table th {
+        font-weight: bold;
+        text-align: center;
+      }
+      .tick-box {
+        width: 13px;
+        height: 13px;
+        border: 1.2px solid #000;
+        display: inline-block;
+        margin: 0 auto;
+      }
+      .print-footer {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 22px;
+        font-size: 9pt;
+        font-weight: bold;
+      }
+      .sig-line {
+        border-top: 1px solid #000;
+        padding-top: 3px;
+        min-width: 160px;
+        text-align: center;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Loading Overlay -->
+  <div id="loading-overlay">
+    <img id="loading-gif" alt="Loading..." />
+    <div id="loading-spinner" class="spinner"></div>
+    <h3 id="loading-title" style="margin:0 0 6px;color:#fff;">Patkabari High School (H.S.) — Session 2027</h3>
+    <p id="loading-status" style="margin:0;color:#94a3b8;font-size:0.9rem;">Loading student data, please wait...</p>
+  </div>
+
+  <!-- Header -->
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <img id="header-logo" class="school-logo" alt="School Logo" />
+        <div>
+          <h1 id="header-school-name">Patkabari High School (H.S.)</h1>
+          <p>Session 2027 • Student Directory &amp; Admission Portal <span class="badge badge-ok" id="data-source-badge">Read-Only</span></p>
+        </div>
+      </div>
+      <div class="controls-row">
+        <span id="total-count-pill" style="font-size:0.82rem;color:var(--muted);">0 Students</span>
+        <button class="btn btn-outline" onclick="reloadLiveData()">↻ Refresh</button>
+      </div>
+    </div>
+  </header>
+
+  <div id="notice-bar" class="notice-bar"></div>
+
+  <!-- Main Content -->
+  <main>
+    <div class="nav-tabs">
+      <button class="tab-btn active" onclick="switchTab('directory', this)">📋 Class Directory</button>
+      <button class="tab-btn" onclick="switchTab('search', this)">🔍 Search Students</button>
+      <button class="tab-btn" onclick="switchTab('admin', this)">🔐 Admin &amp; Print</button>
+    </div>
+
+    <!-- DIRECTORY TAB -->
+    <section id="tab-directory" class="panel active">
+      <div class="card">
+        <div class="controls-row" style="justify-content:space-between;">
+          <div class="controls-row" style="flex:1;">
+            <label for="section-select" style="font-weight:600;font-size:0.9rem;">Select Class / Section:</label>
+            <select id="section-select" style="min-width:170px;" onchange="if(this.value) openSectionOverlay(this.value)">
+              <option value="">-- Choose Section --</option>
+            </select>
+          </div>
+          <span style="font-size:0.8rem;color:var(--muted);">Tap any card below to preview overlay list</span>
+        </div>
+        <div id="section-grid" class="section-grid"></div>
+      </div>
+    </section>
+
+    <!-- SEARCH TAB -->
+    <section id="tab-search" class="panel">
+      <div class="card">
+        <div class="controls-row">
+          <input type="text" id="search-input" style="flex:1;min-width:220px;" placeholder="Search by Name, Student Code (ID), PEN, or Father's Name..." oninput="runGlobalSearch()" />
+          <select id="search-filter-tab" onchange="runGlobalSearch()">
+            <option value="ALL">All Sections</option>
+          </select>
+        </div>
+        <div id="search-summary" style="font-size:0.82rem;color:var(--muted);margin-top:8px;">Type at least 2 characters to search across all classes.</div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Sec</th>
+                <th>Roll</th>
+                <th>Name</th>
+                <th>Student ID</th>
+                <th>PEN</th>
+                <th>Father's Name</th>
+                <th>Contact</th>
+                <th>View</th>
+              </tr>
+            </thead>
+            <tbody id="search-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ADMIN TAB -->
+    <section id="tab-admin" class="panel">
+      <div id="admin-login-box" class="card" style="max-width:420px;margin:20px auto;text-align:center;">
+        <h3 style="margin-top:0;">Admin Login</h3>
+        <p style="font-size:0.85rem;color:var(--muted);">Default Password: <code>admin2027</code></p>
+        <input type="password" id="admin-pwd-input" style="width:100%;margin-bottom:10px;" placeholder="Enter Admin Password" onkeydown="if(event.key==='Enter') loginAdmin()" />
+        <button class="btn" style="width:100%;justify-content:center;" onclick="loginAdmin()">Unlock Admin Panel</button>
+      </div>
+
+      <div id="admin-dashboard" style="display:none;">
+        <!-- Print & Export Section -->
+        <div class="card">
+          <h3 style="margin-top:0;">🖨️ Admission List Print, Preview &amp; Download (A4 Section-Wise)</h3>
+          <p style="font-size:0.85rem;color:var(--muted);margin-top:-6px;">
+            Generates tight-margin, ink-saving A4 sheets with <strong>Name, ID, PEN, Father's Name, Present Section, Present Roll, Admission ☐ Tick Box, and Remarks</strong>, plus each section's <strong>Grand Total Margin Range</strong> and <strong>Custom Header Note</strong>.
+          </p>
+          <div class="controls-row">
+            <select id="admin-print-select" style="min-width:180px;"></select>
+            <button class="btn" onclick="printAdmissionSheets('single')">🖨️ Print Selected Section</button>
+            <button class="btn btn-success" onclick="printAdmissionSheets('all')">🖨️ Print ALL Sections Together</button>
+            <button class="btn btn-outline" onclick="previewPrintInModal()">👁️ Preview Sheet</button>
+            <button class="btn btn-outline" onclick="downloadSectionCSV()">⬇️ Download CSV</button>
+          </div>
+        </div>
+
+        <!-- Section-Wise Custom Header Note & Grand Total Margin Range -->
+        <div class="card">
+          <h3 style="margin-top:0;">📝 Section-Wise Header Note &amp; Grand Total Margin Range</h3>
+          <p style="font-size:0.84rem;color:var(--muted);margin-top:-6px;">
+            Set a unique <strong>Grand Total Margin Range</strong> (e.g., <code>250 - 300</code>) and <strong>Custom Header Note</strong> separately for each section. Leave the note blank to fall back to the default Admin Notice.
+          </p>
+          <div class="form-grid" style="align-items:end;">
+            <div class="form-group">
+              <label>Select Section</label>
+              <select id="cfg-note-tab-select" style="width:100%;" onchange="loadSectionMetaFields()"></select>
+            </div>
+            <div class="form-group">
+              <label>Grand Total Margin Range (for this section)</label>
+              <input type="text" id="cfg-section-margin-input" placeholder="e.g. 210 - 219  or  300 & Above" />
+            </div>
+          </div>
+          <div class="form-group" style="margin-bottom:10px;">
+            <label>Custom Header Note (for this section)</label>
+            <input type="text" id="cfg-section-note-input" placeholder="e.g. Room 12 • Class Teacher: Mr. ABC • Bring Transfer Certificate" />
+          </div>
+          <div class="controls-row" style="margin-bottom:10px;">
+            <button class="btn" onclick="saveSectionMeta()">💾 Save Section Note &amp; Margin Range</button>
+            <button class="btn btn-outline" onclick="clearSectionMeta()">Clear This Section</button>
+          </div>
+          <div id="saved-section-meta-list" style="font-size:0.8rem;color:var(--muted);"></div>
+        </div>
+
+        <!-- General Portal Settings Section -->
+        <div class="card">
+          <h3 style="margin-top:0;">⚙️ Portal &amp; Google Sheet Settings</h3>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Google Sheet ID (Read-Only CSV Source)</label>
+              <input type="text" id="cfg-sheet-id" placeholder="e.g. 1ABC123xyz..." />
+            </div>
+            <div class="form-group">
+              <label>School Name</label>
+              <input type="text" id="cfg-school-name" />
+            </div>
+            <div class="form-group">
+              <label>School Logo URL</label>
+              <input type="url" id="cfg-logo-url" placeholder="https://.../logo.png" />
+            </div>
+            <div class="form-group">
+              <label>Loading Screen GIF URL</label>
+              <input type="url" id="cfg-gif-url" placeholder="https://.../loading.gif" />
+            </div>
+          </div>
+          <div class="form-group" style="margin-bottom:12px;">
+            <label>Default Notice / Instruction Note (Used when a section has no custom note)</label>
+            <textarea id="cfg-notice" rows="2"></textarea>
+          </div>
+          <div class="controls-row">
+            <button class="btn" onclick="saveSettings()">💾 Save &amp; Reload Data</button>
+            <button class="btn btn-danger" onclick="logoutAdmin()">Lock Admin</button>
+          </div>
+        </div>
+
+        <!-- Offline XLSX Fallback -->
+        <div class="card">
+          <h3 style="margin-top:0;">📂 Load Local Excel File (.xlsx) Manually</h3>
+          <p style="font-size:0.84rem;color:var(--muted);margin-top:-6px;">
+            Upload <code>StudentsDatasession2027.xlsx</code> here if you want to preview or print directly without connecting to Google Sheets.
+          </p>
+          <input type="file" id="xlsx-file-input" accept=".xlsx,.xls" onchange="handleXlsxUpload(event)" />
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Section Overlay Modal -->
+  <div id="section-modal" class="modal-backdrop" onclick="if(event.target===this) closeModal('section-modal')">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="section-modal-title">Section Preview</h2>
+        <div class="controls-row">
+          <button class="btn btn-outline" id="modal-print-btn" style="padding:6px 10px;font-size:0.8rem;">🖨️ Print</button>
+          <button class="btn btn-outline" onclick="closeModal('section-modal')" style="padding:6px 10px;">✕</button>
+        </div>
+      </div>
+      <div class="modal-body" id="section-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Full Student Profile Modal -->
+  <div id="profile-modal" class="modal-backdrop" style="z-index:600;" onclick="if(event.target===this) closeModal('profile-modal')">
+    <div class="modal" style="max-width:720px;">
+      <div class="modal-header">
+        <h2 id="profile-modal-title">Student Profile</h2>
+        <button class="btn btn-outline" onclick="closeModal('profile-modal')" style="padding:6px 10px;">✕</button>
+      </div>
+      <div class="modal-body" id="profile-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Dedicated Print Area -->
+  <div id="print-area"></div>
+
+  <footer>
+    Developed By <strong>B.Debnath</strong> • Patkabari High School (H.S.) • Session 2027
+  </footer>
+
+  <script>
+    // =========================================================================
+    // CONFIGURATION — Replace sheetId with your Google Sheet ID
+    // =========================================================================
+    const DEFAULT_CONFIG = {
+      sheetId: "1CfhxzQC3gaXazuPplCycyHRNLNwhP7fM_iwPJeZ0AwY", // <-- Paste your Google Sheet ID here
+      schoolName: "Patkabari High School (H.S.)",
+      logoUrl: "https://github.com/mrinmoyedebnath-sys/scoollogo/blob/main/finalLOgo.png?raw=true", // <-- Paste your School Logo URL here
+      gifUrl: "https://github.com/mrinmoyedebnath-sys/scoollogo/blob/main/Gemini_Generated_Gif_7cbddd57516fe78f.gif?raw=true",  // <-- Paste your Loading GIF URL here
+      notice: "Session 2027 Admission Verification: Please tick (✓) once admission is completed and note any correction in Remarks.",
+      sectionNotes: {},   // e.g. { "VIA": "Room 10 • Bring TC" }
+      sectionMargins: {}  // e.g. { "VIA": "300 & Above", "VIC": "Below 300" }
+    };
+
+    const ADMIN_PASSWORD = "admin2027";
+
+    // All tabs including Class V ("Available Soon")
+    const ALL_TABS = [
+      "VA", "VB", "VC", "VD",
+      "VIA", "VIB", "VIC", "VID",
+      "VIIA", "VIIB", "VIIC", "VIID",
+      "VIIIA", "VIIIB", "VIIIC", "VIIID",
+      "IXA", "IXB", "IXC", "IXD",
+      "XA", "XB", "XC", "XD"
+    ];
+
+    // Remove tabs from this list once Class V data is added to the Google Sheet
+    const COMING_SOON_TABS = new Set(["VA", "VB", "VC", "VD"]);
+
+    let CONFIG = { ...DEFAULT_CONFIG, ...JSON.parse(localStorage.getItem("phs_cfg_2027") || "{}") };
+    if (!CONFIG.sectionNotes) CONFIG.sectionNotes = {};
+    if (!CONFIG.sectionMargins) CONFIG.sectionMargins = {};
+
+    let STUDENTS_BY_TAB = {};
+    let ALL_STUDENTS = [];
+
+    const FALLBACK_LOGO_SVG = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(
+      `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'>
+        <rect width='100' height='100' rx='18' fill='#1e3a8a'/>
+        <circle cx='50' cy='46' r='28' fill='none' stroke='#fbbf24' stroke-width='4'/>
+        <text x='50' y='54' text-anchor='middle' fill='#fff' font-size='24' font-family='Arial' font-weight='bold'>PHS</text>
+        <text x='50' y='88' text-anchor='middle' fill='#bfdbfe' font-size='10' font-family='Arial'>ESTD</text>
+      </svg>`
+    );
+
+    // =========================================================================
+    // INITIALIZATION & BRANDING
+    // =========================================================================
+    function applyBranding() {
+      document.getElementById("header-school-name").textContent = CONFIG.schoolName;
+      document.getElementById("loading-title").textContent = `${CONFIG.schoolName} — Session 2027`;
+      document.getElementById("header-logo").src = CONFIG.logoUrl || FALLBACK_LOGO_SVG;
+      document.getElementById("header-logo").onerror = function() { this.src = FALLBACK_LOGO_SVG; };
+
+      const noticeBar = document.getElementById("notice-bar");
+      if (CONFIG.notice && CONFIG.notice.trim()) {
+        noticeBar.textContent = CONFIG.notice;
+        noticeBar.style.display = "block";
+      } else {
+        noticeBar.style.display = "none";
+      }
+
+      const gifEl = document.getElementById("loading-gif");
+      const spinnerEl = document.getElementById("loading-spinner");
+      if (CONFIG.gifUrl && CONFIG.gifUrl.trim()) {
+        gifEl.src = CONFIG.gifUrl;
+        gifEl.style.display = "block";
+        spinnerEl.style.display = "none";
+        gifEl.onerror = () => {
+          gifEl.style.display = "none";
+          spinnerEl.style.display = "block";
+        };
+      } else {
+        gifEl.style.display = "none";
+        spinnerEl.style.display = "block";
+      }
+    }
+
+    function populateDropdowns() {
+      const selDir = document.getElementById("section-select");
+      const selSearch = document.getElementById("search-filter-tab");
+      const selPrint = document.getElementById("admin-print-select");
+
+      selDir.innerHTML = `<option value="">-- Choose Section --</option>`;
+      selSearch.innerHTML = `<option value="ALL">All Sections</option>`;
+      selPrint.innerHTML = "";
+
+      ALL_TABS.forEach(tab => {
+        const soonLabel = COMING_SOON_TABS.has(tab) ? " (Available Soon)" : "";
+        selDir.innerHTML += `<option value="${tab}">${tab}${soonLabel}</option>`;
+        if (!COMING_SOON_TABS.has(tab)) {
+          selSearch.innerHTML += `<option value="${tab}">${tab}</option>`;
+          selPrint.innerHTML += `<option value="${tab}">${tab}</option>`;
+        }
+      });
+    }
+
+    // =========================================================================
+    // CSV PARSER & PARALLEL GOOGLE SHEETS FETCH
+    // =========================================================================
+    function parseCSV(text) {
+      const rows = [];
+      let row = [], cell = "", inQuotes = false;
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i], next = text[i + 1];
+        if (ch === '"') {
+          if (inQuotes && next === '"') { cell += '"'; i++; }
+          else { inQuotes = !inQuotes; }
+        } else if (ch === ',' && !inQuotes) {
+          row.push(cell.trim()); cell = "";
+        } else if ((ch === '\r' || ch === '\n') && !inQuotes) {
+          if (ch === '\r' && next === '\n') i++;
+          row.push(cell.trim());
+          if (row.some(c => c !== "")) rows.push(row);
+          row = []; cell = "";
+        } else {
+          cell += ch;
+        }
+      }
+      if (cell.length > 0 || row.length > 0) {
+        row.push(cell.trim());
+        if (row.some(c => c !== "")) rows.push(row);
+      }
+      if (rows.length < 2) return [];
+      const headers = rows[0].map(h => h.trim());
+      return rows.slice(1).map(r => {
+        const obj = {};
+        headers.forEach((h, idx) => { obj[h] = r[idx] !== undefined ? r[idx] : ""; });
+        return obj;
+      });
+    }
+
+    function normalizeRow(raw, tabName) {
+      const pick = (...keys) => {
+        for (const k of keys) {
+          if (raw[k] !== undefined && String(raw[k]).trim() !== "") return String(raw[k]).trim();
+        }
+        return "";
+      };
+      return {
+        _tab: tabName,
+        _raw: raw,
+        sl: pick("Sl No.", "SL No", "Sl"),
+        id: pick("Student Code", "Student ID", "ID"),
+        pen: pick("PEN", "PEN No."),
+        name: pick("Name", "Student Name"),
+        dob: pick("DOB", "Date of Birth"),
+        gender: pick("Gender"),
+        category: pick("Social Category", "Category"),
+        father: pick("Father's Name", "Father Name"),
+        mother: pick("Mother's Name", "Mother Name"),
+        studentContact: pick("Student's Contact Number", "Student Contact"),
+        guardianContact: pick("Guardian's Contact Number", "Guardian Contact", "Contact"),
+        presentClass: pick("Present Class", "Class"),
+        presentSection: pick("Present Section", "Section") || tabName.slice(-1),
+        roll: pick("Present Roll No.", "Present Roll", "Roll"),
+        year: pick("Academic Year"),
+        ifsc: pick("Bank IFSC", "IFSC"),
+        accountNo: pick("Account No.", "Bank Account"),
+        status: pick("Profile Status")
+      };
+    }
+
+    async function fetchTabCSV(sheetId, tabName) {
+      const url = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(tabName)}`;
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(`HTTP ${res.status} for ${tabName}`);
+      const text = await res.text();
+      return parseCSV(text).map(r => normalizeRow(r, tabName));
+    }
+
+    async function reloadLiveData() {
+      const overlay = document.getElementById("loading-overlay");
+      const statusEl = document.getElementById("loading-status");
+      overlay.classList.remove("hidden");
+
+      STUDENTS_BY_TAB = {};
+      ALL_STUDENTS = [];
+      ALL_TABS.forEach(t => { STUDENTS_BY_TAB[t] = []; });
+
+      if (!CONFIG.sheetId || !CONFIG.sheetId.trim()) {
+        statusEl.textContent = "Ready — Set your Google Sheet ID or upload .xlsx in Admin.";
+        document.getElementById("data-source-badge").textContent = "No Sheet Connected";
+        renderDirectoryGrid();
+        setTimeout(() => overlay.classList.add("hidden"), 450);
+        return;
+      }
+
+      const activeTabs = ALL_TABS.filter(t => !COMING_SOON_TABS.has(t));
+      statusEl.textContent = `Fetching ${activeTabs.length} sections from Google Sheets...`;
+
+      try {
+        const results = await Promise.allSettled(
+          activeTabs.map(tab => fetchTabCSV(CONFIG.sheetId.trim(), tab))
+        );
+
+        let loadedCount = 0;
+        results.forEach((res, idx) => {
+          const tab = activeTabs[idx];
+          if (res.status === "fulfilled") {
+            STUDENTS_BY_TAB[tab] = res.value;
+            ALL_STUDENTS.push(...res.value);
+            loadedCount += res.value.length;
+          }
+        });
+
+        document.getElementById("data-source-badge").textContent = "Live Read-Only";
+        document.getElementById("total-count-pill").textContent = `${loadedCount.toLocaleString()} Students`;
+        statusEl.textContent = `Loaded ${loadedCount.toLocaleString()} students!`;
+      } catch (err) {
+        statusEl.textContent = "Could not load Google Sheet. Check sharing (Viewer) and Sheet ID.";
+      }
+
+      renderDirectoryGrid();
+      setTimeout(() => overlay.classList.add("hidden"), 350);
+    }
+
+    // Optional offline Excel Upload
+    function handleXlsxUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const wb = XLSX.read(e.target.result, { type: "array" });
+        STUDENTS_BY_TAB = {};
+        ALL_STUDENTS = [];
+        ALL_TABS.forEach(t => { STUDENTS_BY_TAB[t] = []; });
+
+        wb.SheetNames.forEach(sheetName => {
+          const key = sheetName.trim().toUpperCase();
+          const rows = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { defval: "" });
+          const norm = rows.map(r => normalizeRow(r, key));
+          STUDENTS_BY_TAB[key] = norm;
+          ALL_STUDENTS.push(...norm);
+        });
+
+        document.getElementById("data-source-badge").textContent = "Local Excel";
+        document.getElementById("total-count-pill").textContent = `${ALL_STUDENTS.length.toLocaleString()} Students`;
+        renderDirectoryGrid();
+        alert(`Loaded ${ALL_STUDENTS.length.toLocaleString()} students from ${file.name}`);
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    // =========================================================================
+    // UI RENDERING
+    // =========================================================================
+    function renderDirectoryGrid() {
+      const grid = document.getElementById("section-grid");
+      grid.innerHTML = ALL_TABS.map(tab => {
+        const isSoon = COMING_SOON_TABS.has(tab);
+        const count = (STUDENTS_BY_TAB[tab] || []).length;
+        const marginRange = (CONFIG.sectionMargins && CONFIG.sectionMargins[tab]) ? CONFIG.sectionMargins[tab] : "";
+        return `
+          <div class="sec-card ${isSoon ? "coming-soon" : ""}" onclick="openSectionOverlay('${tab}')">
+            <div class="sec-title">${tab}</div>
+            <div class="sec-count">${isSoon ? `<span class="badge badge-soon">Available Soon</span>` : `${count} students`}</div>
+            ${marginRange ? `<div class="sec-range">GT: ${marginRange}</div>` : ""}
+          </div>
+        `;
+      }).join("");
+    }
+
+    function openSectionOverlay(tab) {
+      const marginRange = (CONFIG.sectionMargins && CONFIG.sectionMargins[tab]) ? CONFIG.sectionMargins[tab] : "";
+      document.getElementById("section-modal-title").textContent = `Section ${tab} — Student List${marginRange ? ` (GT Range: ${marginRange})` : ""}`;
+      const body = document.getElementById("section-modal-body");
+      const printBtn = document.getElementById("modal-print-btn");
+
+      if (COMING_SOON_TABS.has(tab)) {
+        printBtn.style.display = "none";
+        body.innerHTML = `
+          <div style="text-align:center;padding:40px 16px;color:var(--muted);">
+            <div style="font-size:2.4rem;margin-bottom:8px;">⏳</div>
+            <h3 style="margin:0 0 6px;color:#fff;">Class V (${tab}) — Available Soon</h3>
+            <p style="margin:0;font-size:0.9rem;">Session 2027 student data for Class V will be uploaded shortly.</p>
+          </div>`;
+      } else {
+        printBtn.style.display = "inline-flex";
+        printBtn.onclick = () => printAdmissionSheets("single", tab);
+        const list = STUDENTS_BY_TAB[tab] || [];
+        if (list.length === 0) {
+          body.innerHTML = `<p style="color:var(--muted);text-align:center;padding:24px;">No records found for ${tab}. Verify Sheet ID in Admin.</p>`;
+        } else {
+          const secNote = (CONFIG.sectionNotes && CONFIG.sectionNotes[tab]) ? CONFIG.sectionNotes[tab] : "";
+          body.innerHTML = `
+            ${secNote ? `<div class="notice-bar" style="margin-bottom:10px;border-radius:8px;"><strong>Note (${tab}):</strong> ${secNote}</div>` : ""}
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Roll</th>
+                    <th>Student Name</th>
+                    <th>Student ID</th>
+                    <th>PEN</th>
+                    <th>Father's Name</th>
+                    <th>Contact</th>
+                    <th>View</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${list.map((s, idx) => `
+                    <tr>
+                      <td>${s.roll}</td>
+                      <td><strong>${s.name}</strong></td>
+                      <td>${s.id}</td>
+                      <td>${s.pen}</td>
+                      <td>${s.father}</td>
+                      <td>${s.guardianContact || s.studentContact}</td>
+                      <td><button class="btn btn-outline" style="padding:4px 8px;font-size:0.78rem;" onclick="openStudentProfile('${tab}', ${idx})">👁️ View</button></td>
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>
+            </div>`;
+        }
+      }
+      document.getElementById("section-modal").classList.add("open");
+    }
+
+    function openStudentProfile(tab, idx) {
+      const s = (STUDENTS_BY_TAB[tab] || [])[idx];
+      if (!s) return;
+      document.getElementById("profile-modal-title").textContent = `${s.name} (${tab} • Roll ${s.roll})`;
+      const entries = Object.entries(s._raw || {});
+      document.getElementById("profile-modal-body").innerHTML = `
+        <div class="controls-row" style="margin-bottom:12px;">
+          ${s.guardianContact || s.studentContact ? `<a class="btn btn-success" href="tel:${s.guardianContact || s.studentContact}" style="text-decoration:none;">📞 Call Guardian</a>` : ""}
+          <button class="btn btn-outline" onclick="navigator.clipboard.writeText('${s.id}');alert('Student ID copied!')">📋 Copy ID</button>
+          <button class="btn btn-outline" onclick="navigator.clipboard.writeText('${s.pen}');alert('PEN copied!')">📋 Copy PEN</button>
+        </div>
+        <div class="profile-grid">
+          ${entries.map(([k, v]) => `
+            <div class="profile-item">
+              <div class="profile-label">${k}</div>
+              <div class="profile-val">${v || "—"}</div>
+            </div>
+          `).join("")}
+        </div>`;
+      document.getElementById("profile-modal").classList.add("open");
+    }
+
+    function runGlobalSearch() {
+      const q = document.getElementById("search-input").value.trim().toLowerCase();
+      const filterTab = document.getElementById("search-filter-tab").value;
+      const tbody = document.getElementById("search-tbody");
+      const summary = document.getElementById("search-summary");
+
+      if (q.length < 2) {
+        tbody.innerHTML = "";
+        summary.textContent = "Type at least 2 characters to search across all classes.";
+        return;
+      }
+
+      const pool = filterTab === "ALL" ? ALL_STUDENTS : (STUDENTS_BY_TAB[filterTab] || []);
+      const matches = pool.filter(s =>
+        s.name.toLowerCase().includes(q) ||
+        s.id.toLowerCase().includes(q) ||
+        s.pen.toLowerCase().includes(q) ||
+        s.father.toLowerCase().includes(q)
+      ).slice(0, 150);
+
+      summary.textContent = `Showing ${matches.length} matching student(s).`;
+      tbody.innerHTML = matches.map(s => {
+        const idx = (STUDENTS_BY_TAB[s._tab] || []).indexOf(s);
+        return `
+          <tr>
+            <td><strong>${s._tab}</strong></td>
+            <td>${s.roll}</td>
+            <td>${s.name}</td>
+            <td>${s.id}</td>
+            <td>${s.pen}</td>
+            <td>${s.father}</td>
+            <td>${s.guardianContact || s.studentContact}</td>
+            <td><button class="btn btn-outline" style="padding:4px 8px;font-size:0.78rem;" onclick="openStudentProfile('${s._tab}', ${idx})">👁️ View</button></td>
+          </tr>`;
+      }).join("");
+    }
+
+    // =========================================================================
+    // ADMIN: SECTION NOTES, GRAND TOTAL MARGIN RANGES & SETTINGS
+    // =========================================================================
+    function populateSectionMetaDropdown() {
+      const sel = document.getElementById("cfg-note-tab-select");
+      if (!sel) return;
+      sel.innerHTML = "";
+      ALL_TABS.forEach(tab => {
+        if (!COMING_SOON_TABS.has(tab)) {
+          sel.innerHTML += `<option value="${tab}">${tab}</option>`;
+        }
+      });
+      loadSectionMetaFields();
+      renderSavedSectionMetaSummary();
+    }
+
+    function loadSectionMetaFields() {
+      const tab = document.getElementById("cfg-note-tab-select").value;
+      document.getElementById("cfg-section-note-input").value = (CONFIG.sectionNotes && CONFIG.sectionNotes[tab]) || "";
+      document.getElementById("cfg-section-margin-input").value = (CONFIG.sectionMargins && CONFIG.sectionMargins[tab]) || "";
+    }
+
+    function saveSectionMeta() {
+      const tab = document.getElementById("cfg-note-tab-select").value;
+      const note = document.getElementById("cfg-section-note-input").value.trim();
+      const margin = document.getElementById("cfg-section-margin-input").value.trim();
+
+      if (note) CONFIG.sectionNotes[tab] = note;
+      else delete CONFIG.sectionNotes[tab];
+
+      if (margin) CONFIG.sectionMargins[tab] = margin;
+      else delete CONFIG.sectionMargins[tab];
+
+      localStorage.setItem("phs_cfg_2027", JSON.stringify(CONFIG));
+      renderSavedSectionMetaSummary();
+      renderDirectoryGrid();
+      alert(`Saved settings for Section ${tab}.`);
+    }
+
+    function clearSectionMeta() {
+      document.getElementById("cfg-section-note-input").value = "";
+      document.getElementById("cfg-section-margin-input").value = "";
+      saveSectionMeta();
+    }
+
+    function renderSavedSectionMetaSummary() {
+      const box = document.getElementById("saved-section-meta-list");
+      if (!box) return;
+      const keys = Array.from(new Set([
+        ...Object.keys(CONFIG.sectionNotes || {}),
+        ...Object.keys(CONFIG.sectionMargins || {})
+      ])).sort();
+
+      if (keys.length === 0) {
+        box.innerHTML = "No section-specific notes or grand total margin ranges configured yet.";
+        return;
+      }
+      box.innerHTML = "<strong>Configured sections:</strong> " + keys.map(t => {
+        const m = CONFIG.sectionMargins[t] ? ` | GT: ${CONFIG.sectionMargins[t]}` : "";
+        return `<span class="badge badge-info" style="margin:2px;">${t}${m}</span>`;
+      }).join(" ");
+    }
+
+    function loginAdmin() {
+      if (document.getElementById("admin-pwd-input").value === ADMIN_PASSWORD) {
+        document.getElementById("admin-login-box").style.display = "none";
+        document.getElementById("admin-dashboard").style.display = "block";
+        document.getElementById("cfg-sheet-id").value = CONFIG.sheetId || "";
+        document.getElementById("cfg-school-name").value = CONFIG.schoolName || "";
+        document.getElementById("cfg-logo-url").value = CONFIG.logoUrl || "";
+        document.getElementById("cfg-gif-url").value = CONFIG.gifUrl || "";
+        document.getElementById("cfg-notice").value = CONFIG.notice || "";
+        populateSectionMetaDropdown();
+      } else {
+        alert("Incorrect password! Default password is: admin2027");
+      }
+    }
+
+    function logoutAdmin() {
+      document.getElementById("admin-login-box").style.display = "block";
+      document.getElementById("admin-dashboard").style.display = "none";
+      document.getElementById("admin-pwd-input").value = "";
+    }
+
+    function saveSettings() {
+      CONFIG.sheetId = document.getElementById("cfg-sheet-id").value.trim();
+      CONFIG.schoolName = document.getElementById("cfg-school-name").value.trim() || DEFAULT_CONFIG.schoolName;
+      CONFIG.logoUrl = document.getElementById("cfg-logo-url").value.trim();
+      CONFIG.gifUrl = document.getElementById("cfg-gif-url").value.trim();
+      CONFIG.notice = document.getElementById("cfg-notice").value.trim();
+      localStorage.setItem("phs_cfg_2027", JSON.stringify(CONFIG));
+      applyBranding();
+      reloadLiveData();
+    }
+
+    // =========================================================================
+    // PRINT & CSV EXPORT
+    // =========================================================================
+    function buildPrintHTML(tabsToPrint) {
+      const logoSrc = CONFIG.logoUrl || FALLBACK_LOGO_SVG;
+      const dateStr = new Date().toLocaleDateString("en-IN");
+
+      return tabsToPrint.map(tab => {
+        const list = STUDENTS_BY_TAB[tab] || [];
+        const sectionNote = (CONFIG.sectionNotes && CONFIG.sectionNotes[tab]) ? CONFIG.sectionNotes[tab] : CONFIG.notice;
+        const marginRange = (CONFIG.sectionMargins && CONFIG.sectionMargins[tab]) ? CONFIG.sectionMargins[tab] : "";
+
+        return `
+          <div class="print-sheet">
+            <div class="print-header">
+              <img src="${logoSrc}" alt="Logo" />
+              <div class="print-header-text">
+                <h2>${CONFIG.schoolName}</h2>
+                <p>Session 2027 • Admission Verification List • Date: ${dateStr}</p>
+              </div>
+            </div>
+            ${sectionNote ? `<div class="print-note"><strong>Note (${tab}):</strong> ${sectionNote}</div>` : ""}
+            <div class="print-meta">
+              <span>Class &amp; Section: ${tab}</span>
+              ${marginRange ? `<span>Grand Total Margin Range: ${marginRange}</span>` : ""}
+              <span>Total Students: ${list.length}</span>
+            </div>
+            <table class="print-table">
+              <thead>
+                <tr>
+                  <th style="width:4%;">Roll</th>
+                  <th style="width:20%;">Student Name</th>
+                  <th style="width:14%;">Student ID</th>
+                  <th style="width:13%;">PEN</th>
+                  <th style="width:19%;">Father's Name</th>
+                  <th style="width:6%;">Sec</th>
+                  <th style="width:8%;">Admission Done</th>
+                  <th style="width:16%;">Remarks</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${list.map(s => `
+                  <tr>
+                    <td style="text-align:center;">${s.roll}</td>
+                    <td>${s.name}</td>
+                    <td style="text-align:center;">${s.id}</td>
+                    <td style="text-align:center;">${s.pen}</td>
+                    <td>${s.father}</td>
+                    <td style="text-align:center;">${s.presentSection}</td>
+                    <td style="text-align:center;"><span class="tick-box"></span></td>
+                    <td></td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+            <div class="print-footer">
+              <div class="sig-line">Class Teacher's Signature</div>
+              <div class="sig-line">Head of the Institute / TIC</div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function printAdmissionSheets(mode, forcedTab) {
+      const selected = forcedTab || document.getElementById("admin-print-select").value;
+      const tabs = mode === "all"
+        ? ALL_TABS.filter(t => !COMING_SOON_TABS.has(t) && (STUDENTS_BY_TAB[t] || []).length > 0)
+        : [selected];
+
+      if (tabs.length === 0) {
+        alert("No student data loaded to print.");
+        return;
+      }
+      document.getElementById("print-area").innerHTML = buildPrintHTML(tabs);
+      window.print();
+    }
+
+    function previewPrintInModal() {
+      const selected = document.getElementById("admin-print-select").value;
+      openSectionOverlay(selected);
+    }
+
+    function downloadSectionCSV() {
+      const tab = document.getElementById("admin-print-select").value;
+      const list = STUDENTS_BY_TAB[tab] || [];
+      if (list.length === 0) return alert("No data in selected section.");
+      const marginRange = (CONFIG.sectionMargins && CONFIG.sectionMargins[tab]) || "";
+      const headers = ["Roll", "Student Name", "Student ID", "PEN", "Father's Name", "Present Section", "Grand Total Margin Range", "Admission Done", "Remarks"];
+      const csvRows = [
+        headers.join(","),
+        ...list.map(s => [
+          s.roll,
+          `"${(s.name || "").replace(/"/g, '""')}"`,
+          s.id,
+          s.pen,
+          `"${(s.father || "").replace(/"/g, '""')}"`,
+          s.presentSection,
+          `"${marginRange.replace(/"/g, '""')}"`,
+          "",
+          ""
+        ].join(","))
+      ];
+      const blob = new Blob([csvRows.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = `Admission_List_${tab}_2027.csv`;
+      link.click();
+    }
+
+    function switchTab(id, btn) {
+      document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById("tab-" + id).classList.add("active");
+      btn.classList.add("active");
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("open");
+    }
+
+    // Boot
+    applyBranding();
+    populateDropdowns();
+    reloadLiveData();
+  </script>
+</body>
+</html>
