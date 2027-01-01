@@ -564,6 +564,7 @@
       <button class="tab-btn" onclick="switchTab('modules', this)">🧩 Clubs &amp; Modules</button>
       <button class="tab-btn" onclick="switchTab('marks', this)">📝 Exam Marks (PIN)</button>
       <button class="tab-btn" onclick="switchTab('admin', this)">🔐 Admin &amp; Print</button>
+      <button class="btn btn-warning" onclick="previewThreeSummative()">👁️ Preview &amp; Print 3-Summative Sheet</button>
     </div>
 
     <!-- DIRECTORY TAB -->
@@ -847,6 +848,7 @@
     // =========================================================================
     // CONFIGURATION
     // =========================================================================
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzorJ1C0YitCT9mEMBzz5qhKARqfKD5sPh58B1-WdTgo_HhJp3Tkc3S_uR-Q4SmO_k/exec"; // Paste your deployed Code.gs Web App URL here
     const DEFAULT_CONFIG = {
       sheetId: "1CfhxzQC3gaXazuPplCycyHRNLNwhP7fM_iwPJeZ0AwY",
       schoolName: "Patkabari High School (H.S.)",
@@ -863,7 +865,7 @@
       sectionMargins: {}
     };
 
-    const ADMIN_PASSWORD = "admin2027";
+  
 
     const ALL_TABS = [
       "VA", "VB", "VC", "VD",
@@ -1673,6 +1675,83 @@
     applyBranding();
     populateDropdowns();
     reloadLiveData();
+
+    async function loginAdmin() {
+  const pin = document.getElementById("admin-pwd-input").value.trim();
+  if (!pin) return alert("Enter Admin PIN");
+  const res = await fetch(APPS_SCRIPT_URL, {
+    method: "POST",
+    body: JSON.stringify({ action: "verify_admin", adminPin: pin })
+  });
+  const data = await res.json();
+  if (data.status === "ok" && data.verified) {
+    sessionStorage.setItem("phs_admin_pin_temp", pin); // cleared when tab closes
+    document.getElementById("admin-login-box").style.display = "none";
+    document.getElementById("admin-dashboard").style.display = "block";
+    populateSectionMetaDropdown();
+  } else {
+    alert("Invalid Admin PIN!");
+  }
+}
+
+    function buildThreeSummativeHTML(tab, subject) {
+  const list = STUDENTS_BY_TAB[tab] || [];
+  const logoSrc = CONFIG.logoUrl || FALLBACK_LOGO_SVG;
+  return `
+    <div class="print-sheet">
+      <div class="print-header">
+        <img src="${logoSrc}" alt="School Logo" />
+        <div class="print-header-text">
+          <h2>${CONFIG.schoolName}</h2>
+          <p>Session 2027 • 3-Summative Offline Marks Keeping Sheet • Subject: ${subject}</p>
+        </div>
+      </div>
+      <div class="print-meta">
+        <span>Class &amp; Section: ${tab}</span>
+        <span>Total Students: ${list.length}</span>
+      </div>
+      <table class="print-table">
+        <thead>
+          <tr>
+            <th style="width:6%;">Roll</th>
+            <th style="width:30%;">Student Name</th>
+            <th style="width:16%;">Student ID</th>
+            <th style="width:10%;">1st Sum</th>
+            <th style="width:10%;">2nd Sum</th>
+            <th style="width:10%;">3rd Sum</th>
+            <th style="width:8%;">Total</th>
+            <th style="width:10%;">Grade/Rem</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${list.map(s => `
+            <tr>
+              <td style="text-align:center;">${s.roll}</td>
+              <td>${s.name}</td>
+              <td style="text-align:center;">${s.id}</td>
+              <td style="height:19px;"></td><td></td><td></td><td></td><td></td>
+            </tr>`).join("")}
+        </tbody>
+      </table>
+      <div class="print-footer">
+        <div class="sig-line">Subject Teacher</div>
+        <div class="sig-line">Head of the Institute / TIC</div>
+      </div>
+    </div>`;
+}
+
+function previewThreeSummative() {
+  const tab = document.getElementById("admin-print-select").value;
+  const subject = prompt("Enter Subject Name for the 3-Summative Sheet:", "Bengali") || "All Subjects";
+  const html = buildThreeSummativeHTML(tab, subject);
+  document.getElementById("section-modal-title").textContent = `Preview: 3-Summative Sheet (${tab} • ${subject})`;
+  document.getElementById("section-modal-body").innerHTML = html;
+  document.getElementById("modal-print-btn").onclick = () => {
+    document.getElementById("print-area").innerHTML = html;
+    window.print();
+  };
+  document.getElementById("section-modal").classList.add("open");
+}
   </script>
 </body>
 </html>
