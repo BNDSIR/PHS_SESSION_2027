@@ -10,11 +10,11 @@
     body { margin:0; font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--text); }
     header { background:var(--card); border-bottom:1px solid var(--border); padding:12px 16px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; }
     header h1 { margin:0; font-size:1.05rem; }
-    main { max-width:1040px; margin:0 auto; padding:14px; }
+    main { max-width:1060px; margin:0 auto; padding:14px; }
     .card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:16px; margin-bottom:14px; }
     .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:10px; margin-bottom:12px; }
     label { display:block; font-size:0.78rem; color:var(--muted); margin-bottom:4px; }
-    input, select, textarea { width:100%; background:var(--bg); color:var(--text); border:1px solid var(--border); border-radius:10px; padding:9px 11px; font-size:0.9rem; }
+    input, select { width:100%; background:var(--bg); color:var(--text); border:1px solid var(--border); border-radius:10px; padding:9px 11px; font-size:0.9rem; }
     .btn { background:var(--accent); color:#fff; border:none; border-radius:10px; padding:9px 14px; font-size:0.86rem; font-weight:600; cursor:pointer; text-decoration:none; display:inline-flex; align-items:center; gap:6px; }
     .btn-success { background:var(--success); color:#052e16; }
     .btn-outline { background:transparent; border:1px solid var(--border); color:var(--text); }
@@ -22,6 +22,9 @@
     table { width:100%; border-collapse:collapse; font-size:0.84rem; }
     th, td { padding:8px 10px; border-bottom:1px solid var(--border); text-align:left; white-space:nowrap; }
     th { background:#0f172a; color:#cbd5e1; }
+    .search-results { max-height:220px; overflow-y:auto; margin-top:8px; border:1px solid var(--border); border-radius:10px; display:none; }
+    .sr-item { padding:8px 12px; border-bottom:1px solid var(--border); cursor:pointer; display:flex; justify-content:space-between; align-items:center; font-size:0.85rem; }
+    .sr-item:hover { background:#1b2438; }
     .wa-btn { background:rgba(16,185,129,0.2); color:#34d399; border:1px solid rgba(16,185,129,0.4); border-radius:8px; padding:4px 8px; text-decoration:none; font-size:0.78rem; }
   </style>
 </head>
@@ -29,34 +32,43 @@
   <header>
     <div>
       <h1>👥 Student Groups &amp; Performance Hub</h1>
-      <span style="font-size:0.78rem;color:var(--muted);">Patkabari High School (H.S.) • Session 2027</span>
+      <span id="loadStatus" style="font-size:0.78rem;color:var(--muted);">Loading master student list...</span>
     </div>
     <a class="btn btn-outline" href="index.html">← Back to Portal</a>
   </header>
 
   <main>
+    <!-- Live Search from Master Students Data -->
     <div class="card">
-      <h3 style="margin-top:0;">Add Student to Group / Club</h3>
+      <h3 style="margin-top:0;">1. Search &amp; Pick Student from Master Data</h3>
+      <input id="studentSearch" placeholder="Type Student Name, ID, PEN, or Father's Name..." oninput="searchMaster()" />
+      <div id="searchResults" class="search-results"></div>
+    </div>
+
+    <!-- Add to Group Form -->
+    <div class="card">
+      <h3 style="margin-top:0;">2. Assign to Club / Group</h3>
       <div class="grid">
         <div><label>Club Type</label>
           <select id="clubType"><option>Art Club</option><option>Cultural Club</option><option>Eco Club</option><option>Sports Group</option><option>Science Club</option></select>
         </div>
         <div><label>Group / Event Name</label><input id="groupName" placeholder="e.g. Rabindra Jayanti Song" /></div>
-        <div><label>Student ID</label><input id="studentId" placeholder="Student Code" /></div>
-        <div><label>Student Name</label><input id="studentName" placeholder="Full Name" /></div>
-        <div><label>Class &amp; Section</label><input id="section" placeholder="e.g. VIIIA" /></div>
-        <div><label>Roll No.</label><input id="roll" placeholder="e.g. 12" /></div>
-        <div><label>WhatsApp Number (10-digit)</label><input id="whatsapp" placeholder="e.g. 9876543210" /></div>
-        <div><label>Performance / Role</label><input id="performance" placeholder="e.g. 1st / Lead Singer / Coordinator" /></div>
+        <div><label>Student ID</label><input id="studentId" readonly /></div>
+        <div><label>Student Name</label><input id="studentName" readonly /></div>
+        <div><label>Class &amp; Section</label><input id="section" readonly /></div>
+        <div><label>Roll No.</label><input id="roll" readonly /></div>
+        <div><label>WhatsApp Number (Editable)</label><input id="whatsapp" placeholder="10-digit number" /></div>
+        <div><label>Performance / Role</label><input id="performance" placeholder="e.g. 1st / Lead Singer" /></div>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <input id="apiPin" type="password" placeholder="Teacher PIN (for Sheet sync)" style="max-width:210px;" />
-        <button class="btn btn-success" onclick="addMember()">+ Add &amp; Save</button>
+        <input id="apiPin" type="password" placeholder="Admin/Teacher PIN (for Sheet sync)" style="max-width:240px;" />
+        <button class="btn btn-success" onclick="addMember()">+ Add to Group</button>
         <button class="btn btn-outline" onclick="exportCSV()">⬇️ Export CSV</button>
       </div>
       <p id="statusMsg" style="font-size:0.82rem;color:#6ee7b7;margin:8px 0 0;"></p>
     </div>
 
+    <!-- Saved Members -->
     <div class="card">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
         <h3 style="margin:0;">Saved Group Members</h3>
@@ -74,8 +86,77 @@
   </main>
 
   <script>
+    const SHEET_ID = "1CfhxzQC3gaXazuPplCycyHRNLNwhP7fM_iwPJeZ0AwY";
     const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzorJ1C0YitCT9mEMBzz5qhKARqfKD5sPh58B1-WdTgo_HhJp3Tkc3S_uR-Q4SmO_k/exec"; // Paste your deployed Code.gs Web App URL here
+    const ACTIVE_TABS = ["VIA","VIB","VIC","VID","VIIA","VIIB","VIIC","VIID","VIIIA","VIIIB","VIIIC","VIIID","IXA","IXB","IXC","IXD","XA","XB","XC","XD"];
+
+    let MASTER = [];
     let MEMBERS = JSON.parse(localStorage.getItem("phs_club_members_2027") || "[]");
+
+    function parseCSV(text) {
+      const rows = []; let row = [], cell = "", q = false;
+      for (let i = 0; i < text.length; i++) {
+        const c = text[i], n = text[i+1];
+        if (c === '"') { if (q && n === '"') { cell += '"'; i++; } else q = !q; }
+        else if (c === ',' && !q) { row.push(cell.trim()); cell = ""; }
+        else if ((c === '\r' || c === '\n') && !q) { if (c === '\r' && n === '\n') i++; row.push(cell.trim()); if (row.some(Boolean)) rows.push(row); row = []; cell = ""; }
+        else cell += c;
+      }
+      if (cell || row.length) { row.push(cell.trim()); if (row.some(Boolean)) rows.push(row); }
+      if (rows.length < 2) return [];
+      const h = rows[0].map(x => x.trim());
+      return rows.slice(1).map(r => { const o = {}; h.forEach((k,i) => o[k] = r[i] || ""); return o; });
+    }
+
+    async function loadMasterStudents() {
+      const status = document.getElementById("loadStatus");
+      try {
+        const results = await Promise.allSettled(ACTIVE_TABS.map(async tab => {
+          const res = await fetch(`https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(tab)}`);
+          const rows = parseCSV(await res.text());
+          return rows.map(r => ({
+            tab,
+            id: r["Student Code"] || r["Student ID"] || "",
+            pen: r["PEN"] || "",
+            name: r["Name"] || r["Student Name"] || "",
+            father: r["Father's Name"] || "",
+            roll: r["Present Roll No."] || r["Roll"] || "",
+            phone: (r["Guardian's Contact Number"] || r["Student's Contact Number"] || "").replace(/\D/g, "")
+          }));
+        }));
+        results.forEach(r => { if (r.status === "fulfilled") MASTER.push(...r.value); });
+        status.textContent = `Ready — ${MASTER.length} students searchable`;
+      } catch (e) {
+        status.textContent = "Could not load Google Sheet.";
+      }
+    }
+
+    function searchMaster() {
+      const q = document.getElementById("studentSearch").value.trim().toLowerCase();
+      const box = document.getElementById("searchResults");
+      if (q.length < 2) { box.style.display = "none"; return; }
+      const hits = MASTER.filter(s =>
+        s.name.toLowerCase().includes(q) || s.id.toLowerCase().includes(q) ||
+        s.pen.toLowerCase().includes(q) || s.father.toLowerCase().includes(q)
+      ).slice(0, 20);
+      if (!hits.length) { box.style.display = "none"; return; }
+      box.style.display = "block";
+      box.innerHTML = hits.map((s, i) => `
+        <div class="sr-item" onclick='pickStudent(${JSON.stringify(s).replace(/'/g,"&#39;")})'>
+          <div><strong>${s.name}</strong> <span style="color:var(--muted);">(${s.tab} • Roll ${s.roll} • ${s.father})</span></div>
+          <span class="btn" style="padding:3px 8px;font-size:0.75rem;">Select</span>
+        </div>`).join("");
+    }
+
+    function pickStudent(s) {
+      document.getElementById("studentId").value = s.id;
+      document.getElementById("studentName").value = s.name;
+      document.getElementById("section").value = s.tab;
+      document.getElementById("roll").value = s.roll;
+      document.getElementById("whatsapp").value = s.phone;
+      document.getElementById("searchResults").style.display = "none";
+      document.getElementById("studentSearch").value = "";
+    }
 
     async function addMember() {
       const m = {
@@ -89,7 +170,7 @@
         performance: document.getElementById("performance").value.trim(),
         remarks: ""
       };
-      if (!m.name || !m.groupName) return alert("Enter Group Name and Student Name.");
+      if (!m.name || !m.groupName) return alert("Search & select a student and enter Group Name.");
 
       MEMBERS.unshift(m);
       localStorage.setItem("phs_club_members_2027", JSON.stringify(MEMBERS));
@@ -105,12 +186,12 @@
             body: JSON.stringify({ action: "save_club_member", pin, ...m })
           });
           const data = await res.json();
-          status.textContent = data.status === "ok" ? "✅ Saved to device & Google Sheet!" : `❌ ${data.message}`;
+          status.textContent = data.status === "ok" ? "✅ Saved & synced to Google Sheet!" : `❌ ${data.message}`;
         } catch (err) {
           status.textContent = "Saved locally. Google Sheet sync failed.";
         }
       } else {
-        status.textContent = "✅ Saved locally (add Web App URL & PIN to sync to Google Sheet).";
+        status.textContent = "✅ Saved locally.";
       }
     }
 
@@ -124,15 +205,16 @@
     }
 
     function exportCSV() {
-      const rows = [["Club", "Group", "ID", "Name", "Section", "Roll", "WhatsApp", "Performance"].join(","),
-        ...MEMBERS.map(m => [`"${m.clubType}"`, `"${m.groupName}"`, m.studentId, `"${m.name}"`, m.section, m.roll, m.whatsapp, `"${m.performance}"`].join(","))];
+      const rows = [["Club","Group","ID","Name","Section","Roll","WhatsApp","Performance"].join(","),
+        ...MEMBERS.map(m => [`"${m.clubType}"`,`"${m.groupName}"`,m.studentId,`"${m.name}"`,m.section,m.roll,m.whatsapp,`"${m.performance}"`].join(","))];
       const a = document.createElement("a");
-      a.href = URL.createObjectURL(new Blob([rows.join("\n")], { type: "text/csv" }));
+      a.href = URL.createObjectURL(new Blob([rows.join("\n")], { type:"text/csv" }));
       a.download = "Club_Members_2027.csv";
       a.click();
     }
 
     renderTable();
+    loadMasterStudents();
   </script>
 </body>
 </html>
