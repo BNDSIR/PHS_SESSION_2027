@@ -3,6 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <!-- Mobile Web App / Full-Screen Hints -->
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#0b0f19" />
   <title>Patkabari High School (H.S.) — Session 2027 Student Portal</title>
   <!-- SheetJS for optional offline .xlsx upload inside Admin Panel -->
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
@@ -33,7 +38,7 @@
       flex-direction: column;
     }
 
-    /* Loading Overlay */
+    /* Welcome / Loading Overlay */
     #loading-overlay {
       position: fixed;
       inset: 0;
@@ -52,12 +57,13 @@
       pointer-events: none;
     }
     #loading-gif {
-      max-width: 180px;
-      max-height: 180px;
-      border-radius: 14px;
+      max-width: 210px;
+      max-height: 210px;
+      border-radius: 16px;
       margin-bottom: 16px;
       display: none;
       object-fit: contain;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
     }
     .spinner {
       width: 52px;
@@ -74,60 +80,61 @@
     header {
       background: var(--card);
       border-bottom: 1px solid var(--border);
-      padding: 12px 16px;
+      padding: 10px 14px;
       position: sticky;
       top: 0;
       z-index: 100;
     }
     .header-inner {
-      max-width: 1100px;
+      max-width: 1120px;
       margin: 0 auto;
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
       justify-content: space-between;
       flex-wrap: wrap;
     }
     .brand {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
     }
     .school-logo {
       width: 48px;
       height: 48px;
       border-radius: 10px;
       object-fit: contain;
-      background: #fff;
+      background: #0f172a;
+      border: 1px solid var(--border);
       padding: 2px;
       flex-shrink: 0;
     }
     .brand h1 {
       margin: 0;
-      font-size: 1.05rem;
+      font-size: 1.02rem;
       line-height: 1.25;
       color: #fff;
     }
     .brand p {
       margin: 2px 0 0;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       color: var(--muted);
     }
     .notice-bar {
       background: rgba(59, 130, 246, 0.12);
       border: 1px solid rgba(59, 130, 246, 0.35);
       color: #bfdbfe;
-      padding: 8px 14px;
-      font-size: 0.85rem;
+      padding: 7px 14px;
+      font-size: 0.84rem;
       text-align: center;
     }
 
     /* Main Layout */
     main {
-      max-width: 1100px;
+      max-width: 1120px;
       width: 100%;
       margin: 0 auto;
-      padding: 14px;
+      padding: 12px;
       flex: 1;
     }
 
@@ -138,14 +145,15 @@
       margin-bottom: 14px;
       overflow-x: auto;
       padding-bottom: 4px;
+      -webkit-overflow-scrolling: touch;
     }
     .tab-btn {
       background: var(--card);
       color: var(--muted);
       border: 1px solid var(--border);
-      padding: 9px 16px;
+      padding: 9px 14px;
       border-radius: 10px;
-      font-size: 0.9rem;
+      font-size: 0.86rem;
       font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
@@ -170,17 +178,17 @@
     }
     .controls-row {
       display: flex;
-      gap: 10px;
+      gap: 8px;
       flex-wrap: wrap;
       align-items: center;
     }
-    select, input[type="text"], input[type="password"], input[type="url"], textarea {
+    select, input[type="text"], input[type="password"], input[type="url"], input[type="number"], textarea {
       background: var(--bg);
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 0.92rem;
+      padding: 9px 12px;
+      font-size: 0.9rem;
       outline: none;
     }
     select:focus, input:focus, textarea:focus {
@@ -191,13 +199,14 @@
       color: #fff;
       border: none;
       border-radius: 10px;
-      padding: 10px 14px;
-      font-size: 0.88rem;
+      padding: 9px 13px;
+      font-size: 0.85rem;
       font-weight: 600;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       gap: 6px;
+      text-decoration: none;
     }
     .btn:hover { background: var(--accent-hover); }
     .btn-outline {
@@ -207,15 +216,34 @@
     }
     .btn-outline:hover { background: var(--card-hover); }
     .btn-success { background: var(--success); color: #052e16; }
+    .btn-warning { background: var(--warning); color: #1c1917; }
     .btn-danger { background: var(--danger); }
 
-    /* Section Grid */
+    /* Section Grid & Module Hub Cards */
     .section-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(125px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
       gap: 10px;
       margin-top: 12px;
     }
+    .module-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+      margin-top: 10px;
+    }
+    .module-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .module-card h4 { margin: 0; font-size: 1rem; color: #fff; }
+    .module-card p { margin: 0; font-size: 0.83rem; color: var(--muted); flex: 1; }
+
     .sec-card {
       background: var(--bg);
       border: 1px solid var(--border);
@@ -263,7 +291,6 @@
     }
     tr:hover td { background: #1a2338; }
 
-    /* Frozen Left Column for Student Name + Call Icon */
     .sticky-name-col {
       position: sticky;
       left: 0;
@@ -372,7 +399,7 @@
 
     .form-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
       gap: 12px;
       margin-bottom: 12px;
     }
@@ -382,7 +409,7 @@
       color: var(--muted);
       margin-bottom: 4px;
     }
-    .form-group input, .form-group textarea { width: 100%; }
+    .form-group input, .form-group textarea, .form-group select { width: 100%; }
 
     footer {
       text-align: center;
@@ -393,10 +420,9 @@
       background: var(--card);
     }
 
-    /* Hidden Print Area on Screen */
     #print-area { display: none; }
 
-    /* Tight-Margin, Low-Ink A4 Print Styles */
+    /* Tight-Margin, Low-Ink A4 Print Styles (Always uses static school logo) */
     @media print {
       @page {
         size: A4 portrait;
@@ -502,27 +528,28 @@
 </head>
 <body>
 
-  <!-- Loading Overlay -->
+  <!-- Welcome / Loading GIF Overlay -->
   <div id="loading-overlay">
-    <img id="loading-gif" alt="Loading..." />
+    <img id="loading-gif" alt="Welcome" />
     <div id="loading-spinner" class="spinner"></div>
     <h3 id="loading-title" style="margin:0 0 6px;color:#fff;">Patkabari High School (H.S.) — Session 2027</h3>
-    <p id="loading-status" style="margin:0;color:#94a3b8;font-size:0.9rem;">Loading student data, please wait...</p>
+    <p id="loading-status" style="margin:0;color:#94a3b8;font-size:0.9rem;">Welcome! Loading student data...</p>
   </div>
 
-  <!-- Header -->
+  <!-- Header (Displays GIF icon as requested; printed documents use static school logo) -->
   <header>
     <div class="header-inner">
       <div class="brand">
-        <img id="header-logo" class="school-logo" alt="School Logo" />
+        <img id="header-logo" class="school-logo" alt="School Icon" />
         <div>
           <h1 id="header-school-name">Patkabari High School (H.S.)</h1>
-          <p>Session 2027 • Student Directory &amp; Admission Portal <span class="badge badge-ok" id="data-source-badge">Read-Only</span></p>
+          <p>Session 2027 • Student Portal <span class="badge badge-ok" id="data-source-badge">Read-Only</span></p>
         </div>
       </div>
       <div class="controls-row">
-        <span id="total-count-pill" style="font-size:0.82rem;color:var(--muted);">0 Students</span>
-        <button class="btn btn-outline" onclick="reloadLiveData()">↻ Refresh</button>
+        <span id="total-count-pill" style="font-size:0.8rem;color:var(--muted);">0 Students</span>
+        <button class="btn btn-outline" style="padding:7px 10px;font-size:0.8rem;" onclick="toggleFullScreen()" title="Full Screen">⛶ Fullscreen</button>
+        <button class="btn btn-outline" style="padding:7px 10px;font-size:0.8rem;" onclick="reloadLiveData()">↻ Refresh</button>
       </div>
     </div>
   </header>
@@ -533,7 +560,9 @@
   <main>
     <div class="nav-tabs">
       <button class="tab-btn active" onclick="switchTab('directory', this)">📋 Class Directory</button>
-      <button class="tab-btn" onclick="switchTab('search', this)">🔍 Search Students</button>
+      <button class="tab-btn" onclick="switchTab('search', this)">🔍 Search</button>
+      <button class="tab-btn" onclick="switchTab('modules', this)">🧩 Clubs &amp; Modules</button>
+      <button class="tab-btn" onclick="switchTab('marks', this)">📝 Exam Marks (PIN)</button>
       <button class="tab-btn" onclick="switchTab('admin', this)">🔐 Admin &amp; Print</button>
     </div>
 
@@ -583,6 +612,78 @@
       </div>
     </section>
 
+    <!-- CLUBS & MODULES HUB (Redirects to separate HTML pages in your GitHub repo) -->
+    <section id="tab-modules" class="panel">
+      <div class="card">
+        <h3 style="margin-top:0;">🧩 Clubs, Groups &amp; Separate Module Pages</h3>
+        <p style="font-size:0.85rem;color:var(--muted);margin-top:-6px;">
+          Each card opens its dedicated HTML page inside your GitHub repository. You can update the page URLs inside <strong>Admin &amp; Print</strong>.
+        </p>
+        <div class="module-grid" id="module-cards-container"></div>
+      </div>
+    </section>
+
+    <!-- PIN-PROTECTED SUMMATIVE EXAM MARKS ENTRY -->
+    <section id="tab-marks" class="panel">
+      <div id="marks-pin-box" class="card" style="max-width:420px;margin:20px auto;text-align:center;">
+        <h3 style="margin-top:0;">🔒 Exam Marks Entry (PIN Protected)</h3>
+        <p style="font-size:0.85rem;color:var(--muted);">Enter Teacher/Exam PIN to record Summative Marks.<br>Default PIN: <code>2027</code></p>
+        <input type="password" id="marks-pin-input" style="width:100%;margin-bottom:10px;text-align:center;letter-spacing:4px;" placeholder="Enter PIN" onkeydown="if(event.key==='Enter') unlockMarksTab()" />
+        <button class="btn" style="width:100%;justify-content:center;" onclick="unlockMarksTab()">Unlock Marks Entry</button>
+      </div>
+
+      <div id="marks-workspace" style="display:none;">
+        <div class="card">
+          <div class="controls-row" style="justify-content:space-between;margin-bottom:10px;">
+            <h3 style="margin:0;">📝 Summative Exam Marks Record</h3>
+            <button class="btn btn-danger" style="padding:6px 10px;font-size:0.8rem;" onclick="lockMarksTab()">🔒 Lock</button>
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Summative Evaluation</label>
+              <select id="marks-summative">
+                <option value="1st Summative">1st Summative</option>
+                <option value="2nd Summative">2nd Summative</option>
+                <option value="3rd Summative">3rd Summative</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Class &amp; Section</label>
+              <select id="marks-section" onchange="loadMarksTable()"></select>
+            </div>
+            <div class="form-group">
+              <label>Subject Name</label>
+              <input type="text" id="marks-subject" value="Bengali" placeholder="e.g. Mathematics" />
+            </div>
+            <div class="form-group">
+              <label>Full Marks</label>
+              <input type="number" id="marks-full" value="40" min="1" max="100" />
+            </div>
+          </div>
+          <div class="controls-row">
+            <button class="btn" onclick="loadMarksTable()">Load Students</button>
+            <button class="btn btn-success" onclick="saveMarksEntries()">💾 Save Marks</button>
+            <button class="btn btn-outline" onclick="exportMarksCSV()">⬇️ Export Marks CSV</button>
+          </div>
+          <div id="marks-status" style="font-size:0.82rem;color:#6ee7b7;margin-top:8px;"></div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th class="sticky-name-col">Student Name &amp; Call</th>
+                  <th>Roll</th>
+                  <th>Student ID</th>
+                  <th>Marks Obtained</th>
+                  <th>Remarks / Abs</th>
+                </tr>
+              </thead>
+              <tbody id="marks-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- ADMIN TAB -->
     <section id="tab-admin" class="panel">
       <div id="admin-login-box" class="card" style="max-width:420px;margin:20px auto;text-align:center;">
@@ -593,11 +694,11 @@
       </div>
 
       <div id="admin-dashboard" style="display:none;">
-        <!-- Print & Export Section -->
+        <!-- Admission List Print & Export -->
         <div class="card">
           <h3 style="margin-top:0;">🖨️ Admission List Print, Preview &amp; Download (A4 Section-Wise)</h3>
-          <p style="font-size:0.85rem;color:var(--muted);margin-top:-6px;">
-            Generates tight-margin, ink-saving A4 sheets with <strong>Name, ID, PEN, Father's Name, Present Section, Present Roll, Admission ☐ Tick Box, and Remarks</strong>, plus each section's <strong>Grand Total Margin Range</strong> and <strong>Custom Header Note</strong>.
+          <p style="font-size:0.84rem;color:var(--muted);margin-top:-6px;">
+            Uses your static <strong>School Logo</strong> on all printed documents, plus each section's <strong>Grand Total Margin Range</strong> and <strong>Custom Header Note</strong>.
           </p>
           <div class="controls-row">
             <select id="admin-print-select" style="min-width:180px;"></select>
@@ -608,12 +709,31 @@
           </div>
         </div>
 
+        <!-- Subject-Wise Marks Roll Hard Copy Generator -->
+        <div class="card">
+          <h3 style="margin-top:0;">📄 Subject-Wise Marks Roll Hard Copy Generator (A4 Print)</h3>
+          <p style="font-size:0.84rem;color:var(--muted);margin-top:-6px;">
+            Generates blank printable A4 marks rolls (award lists) for teachers according to subjects.
+          </p>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Summative / Exam Title</label>
+              <input type="text" id="roll-exam-title" value="1st Summative Evaluation 2027" />
+            </div>
+            <div class="form-group">
+              <label>Subjects (comma-separated)</label>
+              <input type="text" id="roll-subjects" value="Bengali, English, Math, Science, History, Geography" />
+            </div>
+          </div>
+          <div class="controls-row">
+            <button class="btn btn-warning" onclick="printMarksRoll('single')">🖨️ Print Marks Roll (Selected Section)</button>
+            <button class="btn btn-outline" onclick="printMarksRoll('all')">🖨️ Print Marks Roll (ALL Sections)</button>
+          </div>
+        </div>
+
         <!-- Section-Wise Custom Header Note & Grand Total Margin Range -->
         <div class="card">
           <h3 style="margin-top:0;">📝 Section-Wise Header Note &amp; Grand Total Margin Range</h3>
-          <p style="font-size:0.84rem;color:var(--muted);margin-top:-6px;">
-            Set a unique <strong>Grand Total Margin Range</strong> (e.g., <code>250 - 300</code>) and <strong>Custom Header Note</strong> separately for each section. Leave the note blank to fall back to the default Admin Notice.
-          </p>
           <div class="form-grid" style="align-items:end;">
             <div class="form-group">
               <label>Select Section</label>
@@ -635,29 +755,45 @@
           <div id="saved-section-meta-list" style="font-size:0.8rem;color:var(--muted);"></div>
         </div>
 
-        <!-- General Portal Settings Section -->
+        <!-- General Portal Settings & Module Links -->
         <div class="card">
-          <h3 style="margin-top:0;">⚙️ Portal &amp; Google Sheet Settings</h3>
+          <h3 style="margin-top:0;">⚙️ Portal, Logo, GIF, Exam PIN &amp; GitHub Module URLs</h3>
           <div class="form-grid">
             <div class="form-group">
               <label>Google Sheet ID (Read-Only CSV Source)</label>
-              <input type="text" id="cfg-sheet-id" placeholder="e.g. 1ABC123xyz..." />
+              <input type="text" id="cfg-sheet-id" />
             </div>
             <div class="form-group">
               <label>School Name</label>
               <input type="text" id="cfg-school-name" />
             </div>
             <div class="form-group">
-              <label>School Logo URL</label>
-              <input type="url" id="cfg-logo-url" placeholder="https://.../logo.png" />
+              <label>Static School Logo URL (Used on ALL Printed Documents)</label>
+              <input type="url" id="cfg-logo-url" />
             </div>
             <div class="form-group">
-              <label>Loading Screen GIF URL</label>
-              <input type="url" id="cfg-gif-url" placeholder="https://.../loading.gif" />
+              <label>Welcome &amp; Top Header GIF URL</label>
+              <input type="url" id="cfg-gif-url" />
+            </div>
+            <div class="form-group">
+              <label>Exam Marks Entry PIN</label>
+              <input type="text" id="cfg-marks-pin" placeholder="2027" />
+            </div>
+            <div class="form-group">
+              <label>Student Groups &amp; WhatsApp Page URL</label>
+              <input type="text" id="cfg-url-groups" placeholder="groups.html" />
+            </div>
+            <div class="form-group">
+              <label>Cultural Club Page URL</label>
+              <input type="text" id="cfg-url-cultural" placeholder="cultural.html" />
+            </div>
+            <div class="form-group">
+              <label>Art &amp; Eco Club Page URL</label>
+              <input type="text" id="cfg-url-arteco" placeholder="art-eco.html" />
             </div>
           </div>
           <div class="form-group" style="margin-bottom:12px;">
-            <label>Default Notice / Instruction Note (Used when a section has no custom note)</label>
+            <label>Default Notice / Instruction Note</label>
             <textarea id="cfg-notice" rows="2"></textarea>
           </div>
           <div class="controls-row">
@@ -669,9 +805,6 @@
         <!-- Offline XLSX Fallback -->
         <div class="card">
           <h3 style="margin-top:0;">📂 Load Local Excel File (.xlsx) Manually</h3>
-          <p style="font-size:0.84rem;color:var(--muted);margin-top:-6px;">
-            Upload <code>StudentsDatasession2027.xlsx</code> here if you want to preview or print directly without connecting to Google Sheets.
-          </p>
           <input type="file" id="xlsx-file-input" accept=".xlsx,.xls" onchange="handleXlsxUpload(event)" />
         </div>
       </div>
@@ -720,6 +853,12 @@
       logoUrl: "https://github.com/mrinmoyedebnath-sys/scoollogo/blob/main/finalLOgo.png?raw=true",
       gifUrl: "https://github.com/mrinmoyedebnath-sys/scoollogo/blob/main/Gemini_Generated_Gif_7cbddd57516fe78f.gif?raw=true",
       notice: "Session 2027 Admission Verification: Please tick (✓) once admission is completed and note any correction in Remarks.",
+      marksPin: "2027",
+      moduleUrls: {
+        groups: "groups.html",
+        cultural: "cultural.html",
+        artEco: "art-eco.html"
+      },
       sectionNotes: {},
       sectionMargins: {}
     };
@@ -740,9 +879,11 @@
     let CONFIG = { ...DEFAULT_CONFIG, ...JSON.parse(localStorage.getItem("phs_cfg_2027") || "{}") };
     if (!CONFIG.sectionNotes) CONFIG.sectionNotes = {};
     if (!CONFIG.sectionMargins) CONFIG.sectionMargins = {};
+    if (!CONFIG.moduleUrls) CONFIG.moduleUrls = { ...DEFAULT_CONFIG.moduleUrls };
 
     let STUDENTS_BY_TAB = {};
     let ALL_STUDENTS = [];
+    let SAVED_MARKS = JSON.parse(localStorage.getItem("phs_exam_marks_2027") || "{}");
 
     const FALLBACK_LOGO_SVG = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(
       `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'>
@@ -754,13 +895,40 @@
     );
 
     // =========================================================================
-    // INITIALIZATION & BRANDING
+    // FULLSCREEN SUPPORT (Auto-attempt on first tap for mobile browsers)
+    // =========================================================================
+    function toggleFullScreen() {
+      if (!document.fullscreenElement) {
+        const el = document.documentElement;
+        if (el.requestFullscreen) el.requestFullscreen().catch(() => {});
+        else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+      } else {
+        if (document.exitFullscreen) document.exitFullscreen().catch(() => {});
+      }
+    }
+
+    // Mobile browsers require a user gesture before entering fullscreen
+    let autoFsDone = false;
+    document.addEventListener("pointerdown", () => {
+      if (!autoFsDone && window.innerWidth <= 900 && !document.fullscreenElement) {
+        autoFsDone = true;
+        const el = document.documentElement;
+        if (el.requestFullscreen) el.requestFullscreen().catch(() => {});
+      }
+    }, { once: true });
+
+    // =========================================================================
+    // BRANDING (GIF in Welcome Screen & Header; Static Logo on Printed Docs)
     // =========================================================================
     function applyBranding() {
       document.getElementById("header-school-name").textContent = CONFIG.schoolName;
       document.getElementById("loading-title").textContent = `${CONFIG.schoolName} — Session 2027`;
-      document.getElementById("header-logo").src = CONFIG.logoUrl || FALLBACK_LOGO_SVG;
-      document.getElementById("header-logo").onerror = function() { this.src = FALLBACK_LOGO_SVG; };
+
+      const headerIcon = document.getElementById("header-logo");
+      headerIcon.src = CONFIG.gifUrl || CONFIG.logoUrl || FALLBACK_LOGO_SVG;
+      headerIcon.onerror = function() {
+        this.src = CONFIG.logoUrl || FALLBACK_LOGO_SVG;
+      };
 
       const noticeBar = document.getElementById("notice-bar");
       if (CONFIG.notice && CONFIG.notice.trim()) {
@@ -784,16 +952,42 @@
         gifEl.style.display = "none";
         spinnerEl.style.display = "block";
       }
+
+      renderModulesHub();
+    }
+
+    function renderModulesHub() {
+      const box = document.getElementById("module-cards-container");
+      const u = CONFIG.moduleUrls || DEFAULT_CONFIG.moduleUrls;
+      box.innerHTML = `
+        <div class="module-card">
+          <h4>👥 Student Group Creator</h4>
+          <p>Create Art, Cultural, or Eco Club groups with student performance records and WhatsApp contact numbers.</p>
+          <a class="btn" href="${u.groups || 'groups.html'}">Open Groups Page →</a>
+        </div>
+        <div class="module-card">
+          <h4>🎭 Cultural Club &amp; Programs</h4>
+          <p>Manage cultural events, song/dance/recitation registrations, and participant WhatsApp lists.</p>
+          <a class="btn btn-success" href="${u.cultural || 'cultural.html'}">Open Cultural Page →</a>
+        </div>
+        <div class="module-card">
+          <h4>🎨 Art &amp; Eco Club</h4>
+          <p>Track drawing, painting, campus greenery, and eco-club student performance &amp; contact lists.</p>
+          <a class="btn btn-warning" href="${u.artEco || 'art-eco.html'}">Open Art &amp; Eco Page →</a>
+        </div>
+      `;
     }
 
     function populateDropdowns() {
       const selDir = document.getElementById("section-select");
       const selSearch = document.getElementById("search-filter-tab");
       const selPrint = document.getElementById("admin-print-select");
+      const selMarks = document.getElementById("marks-section");
 
       selDir.innerHTML = `<option value="">-- Choose Section --</option>`;
       selSearch.innerHTML = `<option value="ALL">All Sections</option>`;
       selPrint.innerHTML = "";
+      selMarks.innerHTML = "";
 
       ALL_TABS.forEach(tab => {
         const soonLabel = COMING_SOON_TABS.has(tab) ? " (Available Soon)" : "";
@@ -801,6 +995,7 @@
         if (!COMING_SOON_TABS.has(tab)) {
           selSearch.innerHTML += `<option value="${tab}">${tab}</option>`;
           selPrint.innerHTML += `<option value="${tab}">${tab}</option>`;
+          selMarks.innerHTML += `<option value="${tab}">${tab}</option>`;
         }
       });
     }
@@ -897,7 +1092,7 @@
       }
 
       const activeTabs = ALL_TABS.filter(t => !COMING_SOON_TABS.has(t));
-      statusEl.textContent = `Fetching ${activeTabs.length} sections from Google Sheets...`;
+      statusEl.textContent = `Welcome! Fetching ${activeTabs.length} sections...`;
 
       try {
         const results = await Promise.allSettled(
@@ -922,7 +1117,7 @@
       }
 
       renderDirectoryGrid();
-      setTimeout(() => overlay.classList.add("hidden"), 350);
+      setTimeout(() => overlay.classList.add("hidden"), 500);
     }
 
     function handleXlsxUpload(event) {
@@ -951,7 +1146,6 @@
       reader.readAsArrayBuffer(file);
     }
 
-    // Helper for Frozen Name + Call Guardian Icon
     function renderNameCell(s) {
       const phone = (s.guardianContact || s.studentContact || "").replace(/[^\d+]/g, "");
       const callBtn = phone
@@ -961,7 +1155,7 @@
     }
 
     // =========================================================================
-    // UI RENDERING
+    // DIRECTORY, OVERLAY, SEARCH & PROFILE
     // =========================================================================
     function renderDirectoryGrid() {
       const grid = document.getElementById("section-grid");
@@ -1043,7 +1237,7 @@
       const entries = Object.entries(s._raw || {});
       document.getElementById("profile-modal-body").innerHTML = `
         <div class="controls-row" style="margin-bottom:12px;">
-          ${s.guardianContact || s.studentContact ? `<a class="btn btn-success" href="tel:${s.guardianContact || s.studentContact}" style="text-decoration:none;">📞 Call Guardian</a>` : ""}
+          ${s.guardianContact || s.studentContact ? `<a class="btn btn-success" href="tel:${s.guardianContact || s.studentContact}">📞 Call Guardian</a>` : ""}
           <button class="btn btn-outline" onclick="navigator.clipboard.writeText('${s.id}');alert('Student ID copied!')">📋 Copy ID</button>
           <button class="btn btn-outline" onclick="navigator.clipboard.writeText('${s.pen}');alert('PEN copied!')">📋 Copy PEN</button>
         </div>
@@ -1096,7 +1290,99 @@
     }
 
     // =========================================================================
-    // ADMIN: SECTION NOTES, GRAND TOTAL MARGIN RANGES & SETTINGS
+    // PIN-PROTECTED SUMMATIVE EXAM MARKS ENTRY
+    // =========================================================================
+    function unlockMarksTab() {
+      const entered = document.getElementById("marks-pin-input").value.trim();
+      if (entered === (CONFIG.marksPin || "2027")) {
+        document.getElementById("marks-pin-box").style.display = "none";
+        document.getElementById("marks-workspace").style.display = "block";
+        loadMarksTable();
+      } else {
+        alert("Incorrect PIN! Default PIN is 2027.");
+      }
+    }
+
+    function lockMarksTab() {
+      document.getElementById("marks-pin-box").style.display = "block";
+      document.getElementById("marks-workspace").style.display = "none";
+      document.getElementById("marks-pin-input").value = "";
+    }
+
+    function getMarksKey() {
+      const sum = document.getElementById("marks-summative").value;
+      const sec = document.getElementById("marks-section").value;
+      const sub = document.getElementById("marks-subject").value.trim() || "General";
+      return `${sum}__${sec}__${sub}`;
+    }
+
+    function loadMarksTable() {
+      const sec = document.getElementById("marks-section").value;
+      const list = STUDENTS_BY_TAB[sec] || [];
+      const key = getMarksKey();
+      const saved = SAVED_MARKS[key] || {};
+      const tbody = document.getElementById("marks-tbody");
+      const full = document.getElementById("marks-full").value || 40;
+
+      if (list.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--muted);">No students loaded for ${sec}.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = list.map((s, idx) => {
+        const entry = saved[s.id] || { m: "", r: "" };
+        return `
+          <tr>
+            <td class="sticky-name-col">${renderNameCell(s)}</td>
+            <td>${s.roll}</td>
+            <td>${s.id}</td>
+            <td><input type="text" data-id="${s.id}" data-field="m" value="${entry.m}" placeholder="0-${full}" style="width:76px;padding:6px 8px;" /></td>
+            <td><input type="text" data-id="${s.id}" data-field="r" value="${entry.r}" placeholder="Abs / Note" style="width:120px;padding:6px 8px;" /></td>
+          </tr>
+        `;
+      }).join("");
+      document.getElementById("marks-status").textContent = `Loaded ${list.length} students (${key.replace(/__/g, " • ")}).`;
+    }
+
+    function saveMarksEntries() {
+      const key = getMarksKey();
+      const bucket = {};
+      document.querySelectorAll("#marks-tbody input").forEach(inp => {
+        const id = inp.dataset.id;
+        const field = inp.dataset.field;
+        if (!bucket[id]) bucket[id] = { m: "", r: "" };
+        bucket[id][field] = inp.value.trim();
+      });
+      SAVED_MARKS[key] = bucket;
+      localStorage.setItem("phs_exam_marks_2027", JSON.stringify(SAVED_MARKS));
+      document.getElementById("marks-status").textContent = `✅ Marks saved locally at ${new Date().toLocaleTimeString()}!`;
+    }
+
+    function exportMarksCSV() {
+      saveMarksEntries();
+      const sum = document.getElementById("marks-summative").value;
+      const sec = document.getElementById("marks-section").value;
+      const sub = document.getElementById("marks-subject").value.trim() || "General";
+      const full = document.getElementById("marks-full").value || 40;
+      const list = STUDENTS_BY_TAB[sec] || [];
+      const saved = SAVED_MARKS[getMarksKey()] || {};
+
+      const rows = [
+        ["Summative", "Section", "Subject", "Full Marks", "Roll", "Student ID", "Student Name", "Marks Obtained", "Remarks"].join(","),
+        ...list.map(s => {
+          const e = saved[s.id] || { m: "", r: "" };
+          return [`"${sum}"`, sec, `"${sub}"`, full, s.roll, s.id, `"${(s.name || "").replace(/"/g, '""')}"`, e.m, `"${(e.r || "").replace(/"/g, '""')}"`].join(",");
+        })
+      ];
+      const blob = new Blob([rows.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = `Marks_${sec}_${sum.replace(/\s+/g, "_")}_${sub.replace(/\s+/g, "_")}.csv`;
+      link.click();
+    }
+
+    // =========================================================================
+    // ADMIN: SECTION NOTES, MARGINS & SETTINGS
     // =========================================================================
     function populateSectionMetaDropdown() {
       const sel = document.getElementById("cfg-note-tab-select");
@@ -1167,6 +1453,10 @@
         document.getElementById("cfg-logo-url").value = CONFIG.logoUrl || "";
         document.getElementById("cfg-gif-url").value = CONFIG.gifUrl || "";
         document.getElementById("cfg-notice").value = CONFIG.notice || "";
+        document.getElementById("cfg-marks-pin").value = CONFIG.marksPin || "2027";
+        document.getElementById("cfg-url-groups").value = (CONFIG.moduleUrls && CONFIG.moduleUrls.groups) || "groups.html";
+        document.getElementById("cfg-url-cultural").value = (CONFIG.moduleUrls && CONFIG.moduleUrls.cultural) || "cultural.html";
+        document.getElementById("cfg-url-arteco").value = (CONFIG.moduleUrls && CONFIG.moduleUrls.artEco) || "art-eco.html";
         populateSectionMetaDropdown();
       } else {
         alert("Incorrect password! Default password is: admin2027");
@@ -1185,13 +1475,19 @@
       CONFIG.logoUrl = document.getElementById("cfg-logo-url").value.trim();
       CONFIG.gifUrl = document.getElementById("cfg-gif-url").value.trim();
       CONFIG.notice = document.getElementById("cfg-notice").value.trim();
+      CONFIG.marksPin = document.getElementById("cfg-marks-pin").value.trim() || "2027";
+      CONFIG.moduleUrls = {
+        groups: document.getElementById("cfg-url-groups").value.trim() || "groups.html",
+        cultural: document.getElementById("cfg-url-cultural").value.trim() || "cultural.html",
+        artEco: document.getElementById("cfg-url-arteco").value.trim() || "art-eco.html"
+      };
       localStorage.setItem("phs_cfg_2027", JSON.stringify(CONFIG));
       applyBranding();
       reloadLiveData();
     }
 
     // =========================================================================
-    // PRINT & CSV EXPORT
+    // PRINT ADMISSION LIST & SUBJECT-WISE MARKS ROLL (Both use static logoUrl)
     // =========================================================================
     function buildPrintHTML(tabsToPrint) {
       const logoSrc = CONFIG.logoUrl || FALLBACK_LOGO_SVG;
@@ -1205,7 +1501,7 @@
         return `
           <div class="print-sheet">
             <div class="print-header">
-              <img src="${logoSrc}" alt="Logo" />
+              <img src="${logoSrc}" alt="School Logo" />
               <div class="print-header-text">
                 <h2>${CONFIG.schoolName}</h2>
                 <p>Session 2027 • Admission Verification List • Date: ${dateStr}</p>
@@ -1252,6 +1548,68 @@
           </div>
         `;
       }).join("");
+    }
+
+    function printMarksRoll(mode) {
+      const selected = document.getElementById("admin-print-select").value;
+      const examTitle = document.getElementById("roll-exam-title").value.trim() || "Summative Evaluation 2027";
+      const subjects = document.getElementById("roll-subjects").value.split(",").map(s => s.trim()).filter(Boolean);
+      if (subjects.length === 0) return alert("Please enter at least one subject.");
+
+      const tabs = mode === "all"
+        ? ALL_TABS.filter(t => !COMING_SOON_TABS.has(t) && (STUDENTS_BY_TAB[t] || []).length > 0)
+        : [selected];
+      if (tabs.length === 0) return alert("No student data loaded.");
+
+      const logoSrc = CONFIG.logoUrl || FALLBACK_LOGO_SVG;
+      const dateStr = new Date().toLocaleDateString("en-IN");
+
+      document.getElementById("print-area").innerHTML = tabs.map(tab => {
+        const list = STUDENTS_BY_TAB[tab] || [];
+        return `
+          <div class="print-sheet">
+            <div class="print-header">
+              <img src="${logoSrc}" alt="School Logo" />
+              <div class="print-header-text">
+                <h2>${CONFIG.schoolName}</h2>
+                <p>${examTitle} • Subject-Wise Marks Roll • Date: ${dateStr}</p>
+              </div>
+            </div>
+            <div class="print-meta">
+              <span>Class &amp; Section: ${tab}</span>
+              <span>Total Students: ${list.length}</span>
+            </div>
+            <table class="print-table">
+              <thead>
+                <tr>
+                  <th style="width:5%;">Roll</th>
+                  <th style="width:24%;">Student Name</th>
+                  <th style="width:12%;">Student ID</th>
+                  ${subjects.map(sub => `<th>${sub}</th>`).join("")}
+                  <th style="width:7%;">Total</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${list.map(s => `
+                  <tr>
+                    <td style="text-align:center;">${s.roll}</td>
+                    <td>${s.name}</td>
+                    <td style="text-align:center;">${s.id}</td>
+                    ${subjects.map(() => `<td style="height:18px;"></td>`).join("")}
+                    <td></td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+            <div class="print-footer">
+              <div class="sig-line">Subject / Class Teacher</div>
+              <div class="sig-line">Head of the Institute / TIC</div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      window.print();
     }
 
     function printAdmissionSheets(mode, forcedTab) {
