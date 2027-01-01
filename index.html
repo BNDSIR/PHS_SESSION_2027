@@ -231,16 +231,19 @@
     .sec-count { font-size: 0.78rem; color: var(--muted); margin-top: 4px; }
     .sec-range { font-size: 0.72rem; color: #93c5fd; margin-top: 3px; }
 
-    /* Data Tables */
+    /* Data Tables with Frozen (Sticky) Student Name Pane */
     .table-wrap {
       overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
       border-radius: 10px;
       border: 1px solid var(--border);
       margin-top: 10px;
+      max-height: 68vh;
     }
     table {
       width: 100%;
-      border-collapse: collapse;
+      border-collapse: separate;
+      border-spacing: 0;
       font-size: 0.85rem;
     }
     th, td {
@@ -248,15 +251,62 @@
       border-bottom: 1px solid var(--border);
       text-align: left;
       white-space: nowrap;
+      background: var(--card);
     }
-    th {
+    thead th {
       background: #0f172a;
       color: #cbd5e1;
       font-weight: 600;
       position: sticky;
       top: 0;
+      z-index: 2;
     }
-    tr:hover td { background: rgba(255, 255, 255, 0.03); }
+    tr:hover td { background: #1a2338; }
+
+    /* Frozen Left Column for Student Name + Call Icon */
+    .sticky-name-col {
+      position: sticky;
+      left: 0;
+      z-index: 3;
+      background: #101726 !important;
+      border-right: 1px solid var(--border);
+      box-shadow: 2px 0 6px rgba(0, 0, 0, 0.35);
+      min-width: 175px;
+      max-width: 240px;
+      white-space: normal;
+      line-height: 1.25;
+    }
+    thead th.sticky-name-col {
+      z-index: 4;
+      background: #0b1120 !important;
+    }
+    tr:hover td.sticky-name-col {
+      background: #19243b !important;
+    }
+    .name-call-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .call-icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: rgba(16, 185, 129, 0.18);
+      color: #34d399;
+      text-decoration: none;
+      font-size: 0.9rem;
+      flex-shrink: 0;
+      border: 1px solid rgba(16, 185, 129, 0.4);
+    }
+    .call-icon-btn:hover {
+      background: var(--success);
+      color: #052e16;
+    }
 
     .badge {
       display: inline-block;
@@ -278,7 +328,7 @@
       display: none;
       align-items: center;
       justify-content: center;
-      padding: 12px;
+      padding: 10px;
     }
     .modal-backdrop.open { display: flex; }
     .modal {
@@ -286,8 +336,8 @@
       border: 1px solid var(--border);
       border-radius: 16px;
       width: 100%;
-      max-width: 960px;
-      max-height: 90vh;
+      max-width: 1040px;
+      max-height: 92vh;
       display: flex;
       flex-direction: column;
       overflow: hidden;
@@ -517,13 +567,13 @@
           <table>
             <thead>
               <tr>
+                <th class="sticky-name-col">Student Name &amp; Call</th>
                 <th>Sec</th>
                 <th>Roll</th>
-                <th>Name</th>
                 <th>Student ID</th>
                 <th>PEN</th>
                 <th>Father's Name</th>
-                <th>Contact</th>
+                <th>Guardian Contact</th>
                 <th>View</th>
               </tr>
             </thead>
@@ -662,21 +712,20 @@
 
   <script>
     // =========================================================================
-    // CONFIGURATION — Replace sheetId with your Google Sheet ID
+    // CONFIGURATION
     // =========================================================================
     const DEFAULT_CONFIG = {
-      sheetId: "1CfhxzQC3gaXazuPplCycyHRNLNwhP7fM_iwPJeZ0AwY", // <-- Paste your Google Sheet ID here
+      sheetId: "1CfhxzQC3gaXazuPplCycyHRNLNwhP7fM_iwPJeZ0AwY",
       schoolName: "Patkabari High School (H.S.)",
-      logoUrl: "https://github.com/mrinmoyedebnath-sys/scoollogo/blob/main/finalLOgo.png?raw=true", // <-- Paste your School Logo URL here
-      gifUrl: "https://github.com/mrinmoyedebnath-sys/scoollogo/blob/main/Gemini_Generated_Gif_7cbddd57516fe78f.gif?raw=true",  // <-- Paste your Loading GIF URL here
+      logoUrl: "https://github.com/mrinmoyedebnath-sys/scoollogo/blob/main/finalLOgo.png?raw=true",
+      gifUrl: "https://github.com/mrinmoyedebnath-sys/scoollogo/blob/main/Gemini_Generated_Gif_7cbddd57516fe78f.gif?raw=true",
       notice: "Session 2027 Admission Verification: Please tick (✓) once admission is completed and note any correction in Remarks.",
-      sectionNotes: {},   // e.g. { "VIA": "Room 10 • Bring TC" }
-      sectionMargins: {}  // e.g. { "VIA": "300 & Above", "VIC": "Below 300" }
+      sectionNotes: {},
+      sectionMargins: {}
     };
 
     const ADMIN_PASSWORD = "admin2027";
 
-    // All tabs including Class V ("Available Soon")
     const ALL_TABS = [
       "VA", "VB", "VC", "VD",
       "VIA", "VIB", "VIC", "VID",
@@ -686,7 +735,6 @@
       "XA", "XB", "XC", "XD"
     ];
 
-    // Remove tabs from this list once Class V data is added to the Google Sheet
     const COMING_SOON_TABS = new Set(["VA", "VB", "VC", "VD"]);
 
     let CONFIG = { ...DEFAULT_CONFIG, ...JSON.parse(localStorage.getItem("phs_cfg_2027") || "{}") };
@@ -877,7 +925,6 @@
       setTimeout(() => overlay.classList.add("hidden"), 350);
     }
 
-    // Optional offline Excel Upload
     function handleXlsxUpload(event) {
       const file = event.target.files[0];
       if (!file) return;
@@ -902,6 +949,15 @@
         alert(`Loaded ${ALL_STUDENTS.length.toLocaleString()} students from ${file.name}`);
       };
       reader.readAsArrayBuffer(file);
+    }
+
+    // Helper for Frozen Name + Call Guardian Icon
+    function renderNameCell(s) {
+      const phone = (s.guardianContact || s.studentContact || "").replace(/[^\d+]/g, "");
+      const callBtn = phone
+        ? `<a href="tel:${phone}" class="call-icon-btn" title="Call Guardian: ${phone}">📞</a>`
+        : "";
+      return `<div class="name-call-wrap"><strong>${s.name || "—"}</strong>${callBtn}</div>`;
     }
 
     // =========================================================================
@@ -951,20 +1007,20 @@
               <table>
                 <thead>
                   <tr>
+                    <th class="sticky-name-col">Student Name &amp; Call</th>
                     <th>Roll</th>
-                    <th>Student Name</th>
                     <th>Student ID</th>
                     <th>PEN</th>
                     <th>Father's Name</th>
-                    <th>Contact</th>
+                    <th>Guardian Contact</th>
                     <th>View</th>
                   </tr>
                 </thead>
                 <tbody>
                   ${list.map((s, idx) => `
                     <tr>
+                      <td class="sticky-name-col">${renderNameCell(s)}</td>
                       <td>${s.roll}</td>
-                      <td><strong>${s.name}</strong></td>
                       <td>${s.id}</td>
                       <td>${s.pen}</td>
                       <td>${s.father}</td>
@@ -1027,9 +1083,9 @@
         const idx = (STUDENTS_BY_TAB[s._tab] || []).indexOf(s);
         return `
           <tr>
+            <td class="sticky-name-col">${renderNameCell(s)}</td>
             <td><strong>${s._tab}</strong></td>
             <td>${s.roll}</td>
-            <td>${s.name}</td>
             <td>${s.id}</td>
             <td>${s.pen}</td>
             <td>${s.father}</td>
