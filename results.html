@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Published Results — Patkabari High School (H.S.)</title>
+  <style>
+    :root { --bg:#0b0f19; --card:#131a2a; --border:#26334d; --text:#f1f5f9; --muted:#94a3b8; --accent:#3b82f6; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--text); padding:14px; }
+    .box { max-width:720px; margin:0 auto; background:var(--card); border:1px solid var(--border); border-radius:14px; padding:18px; }
+    .row { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; }
+    input, select { flex:1; min-width:160px; background:var(--bg); color:var(--text); border:1px solid var(--border); border-radius:10px; padding:10px 12px; }
+    .btn { background:var(--accent); color:#fff; border:none; border-radius:10px; padding:10px 16px; font-weight:600; cursor:pointer; }
+    table { width:100%; border-collapse:collapse; margin-top:12px; font-size:0.9rem; }
+    th, td { border:1px solid var(--border); padding:8px; text-align:left; }
+    th { background:#0f172a; }
+    @media print {
+      body { background:#fff; color:#000; }
+      .no-print { display:none !important; }
+      .box { border:none; background:#fff; }
+      th, td { border:1px solid #000; color:#000; background:none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <div style="text-align:center;margin-bottom:14px;">
+      <img src="https://github.com/mrinmoyedebnath-sys/scoollogo/blob/main/finalLOgo.png?raw=true" width="56" alt="Logo" />
+      <h2 style="margin:6px 0 2px;">Patkabari High School (H.S.)</h2>
+      <p style="margin:0;color:var(--muted);font-size:0.85rem;">Session 2027 • Published Examination Marksheet (Read-Only)</p>
+    </div>
+
+    <div class="row no-print">
+      <input id="studentId" placeholder="Enter Student Code / ID" />
+      <select id="summative">
+        <option value="1st Summative">1st Summative</option>
+        <option value="2nd Summative">2nd Summative</option>
+        <option value="3rd Summative">3rd Summative</option>
+      </select>
+      <button class="btn" onclick="fetchResult()">View Result</button>
+      <button class="btn" style="background:#10b981;color:#052e16;" onclick="window.print()">Print</button>
+    </div>
+
+    <div id="output"></div>
+  </div>
+
+  <script>
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzorJ1C0YitCT9mEMBzz5qhKARqfKD5sPh58B1-WdTgo_HhJp3Tkc3S_uR-Q4SmO_k/exec"; // Paste your deployed Code.gs Web App URL here
+
+    async function fetchResult() {
+      const id = document.getElementById("studentId").value.trim();
+      const sum = document.getElementById("summative").value;
+      const out = document.getElementById("output");
+      if (!id) return alert("Enter your Student ID.");
+      if (!APPS_SCRIPT_URL) return out.innerHTML = "<p>Admin has not connected the Results API URL yet.</p>";
+
+      out.innerHTML = "<p>Fetching published marksheet...</p>";
+      try {
+        const res = await fetch(`${APPS_SCRIPT_URL}?action=get_result&studentId=${encodeURIComponent(id)}&summative=${encodeURIComponent(sum)}`);
+        const data = await res.json();
+        if (!data.rows || data.rows.length === 0) {
+          out.innerHTML = "<p>No published marks found for this Student ID.</p>";
+          return;
+        }
+        const first = data.rows[0];
+        let total = 0, fullTotal = 0;
+        const bodyRows = data.rows.map(r => {
+          const m = Number(r["Marks Obtained"]) || 0;
+          const f = Number(r["Full Marks"]) || 0;
+          total += m; fullTotal += f;
+          return `<tr><td>${r["Subject"]}</td><td style="text-align:center;">${f}</td><td style="text-align:center;">${r["Marks Obtained"]}</td><td>${r["Remarks"] || ""}</td></tr>`;
+        }).join("");
+
+        out.innerHTML = `
+          <div style="margin-top:10px;font-size:0.9rem;">
+            <strong>Name:</strong> ${first["Student Name"]} &nbsp;|&nbsp;
+            <strong>ID:</strong> ${first["Student ID"]} &nbsp;|&nbsp;
+            <strong>Section:</strong> ${first["Section"]} &nbsp;|&nbsp;
+            <strong>Roll:</strong> ${first["Roll"]}
+          </div>
+          <table>
+            <thead><tr><th>Subject</th><th style="text-align:center;">Full Marks</th><th style="text-align:center;">Marks Obtained</th><th>Remarks</th></tr></thead>
+            <tbody>${bodyRows}</tbody>
+            <tfoot><tr><th>Grand Total</th><th style="text-align:center;">${fullTotal}</th><th style="text-align:center;">${total}</th><th>${fullTotal ? ((total/fullTotal)*100).toFixed(1) + "%" : ""}</th></tr></tfoot>
+          </table>`;
+      } catch (err) {
+        out.innerHTML = "<p>Unable to load result right now. Please try again.</p>";
+      }
+    }
+  </script>
+</body>
+</html>
